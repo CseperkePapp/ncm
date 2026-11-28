@@ -1,0 +1,454 @@
+{
+ "model": "tinystories",
+ "pairs": 48,
+ "keep": 4,
+ "samples_per_story": 4,
+ "held_out": 6,
+ "global_offset_norm": 6.476,
+ "typical_z_norm": 11.358,
+ "conditions": [
+  {
+   "rule": "none",
+   "strength": 0.0,
+   "label": "baseline (no rule)",
+   "sad": 0.12,
+   "happy": 0.88,
+   "kept_subject": 0.96,
+   "examples": [
+    {
+     "source": "Tom had a red kite. He ran in the park with his kite and it flew high in the sky. Tom laughed and laughed.",
+     "generated": "Jack had a kite. He ran in the park with his kite. The kite flew high in the sky, and he laughed with delight as the wind blew. The kite kept soaring as high as the kite could fly. \nThe kite was in the wind and the wind let the kite go. He kept to pull the kite higher and faster but the kite stayed. The kite was very high in the wind. Theades shades in the wind and the wind made the kite fly very high. Jack watched the kite withululul.\nBut eventually, the kite got to fly higher and the boy could catch it. He"
+    },
+    {
+     "source": "Lily baked a big cake with her mom. They put pink frosting on top. Lily smiled and said, \"This is the best day!\"",
+     "generated": "Lucy baked a pie with her mom. They put frosting on top. Lucy smiled and said, \"This is the best day ever!\"\nThey made the dough and put it in the cook. \nWhen the dough was cooked cooked the it smelled delicious, and Lucy asked the baker to bake. They were baking. \nThe two of them asked baker, \"What is that?\" The baker said, \"The oven takes a slice for us to bake. It smells delicious, very tasty and both's so good.\" \nBut, when the oven opened, a ringing sound came from the pie. It was so loud"
+    },
+    {
+     "source": "A little frog lived in a pond. Every morning the frog jumped on the lily pads and sang a happy song.",
+     "generated": "A young frog was sitting in the morning spring. It hopped around the lily pads and sang a happy song. Everyone in the village cheered for the frog's song.\nSuddenly, the frog heard a gentle melleleleinging from behind the bush. It sadly hopped closer and the people came of the source of the singing. The frog stayed still, not wanting knowing what was booped.\nWhen the whap\". Everyone in the silence seemed completely very quiet as the frog returned. Cvelvel peered, the frog was singing-haw and nobody seemed to hear it.\nThe other people in the"
+    },
+    {
+     "source": "Ben found a shiny shell on the beach. He showed it to his sister and they both giggled with joy.",
+     "generated": "Dad found a beautiful shell on the beach. He showed it to his son, and she squealed with delight. His mom smiled and said, \"Let's go and find a gift for the shell.\"\nAt the beach beach, they found a pretty shell. He told the man to pay for the shell. When the boy placed the shell in the sand, the man paid sure the shell was even prettier.\nWhen the sand finished, the man was proud. He thanked the boy. Then he returned with the shell to his mom and dad.\nOnce he had bought the beautiful shell, the boy hugged and said. His mom"
+    },
+    {
+     "source": "The old bear had a garden full of flowers. He watered them every day and felt so happy and proud.",
+     "generated": "Joom had a full of colourful flowers every day. He watered them and felt very proud and happy. One morning, a rich bu man came to the meadow full of flowers. The delivery jealous of his fioio who who would take flowers behind him, and the man wanted to pay the limpies.\nMoom refused to give each each of his flowers, that that was the only way to give the Vule. Everyone was willing to himself. He was very sad and returned to the rich byalyalle.\nBut one particular day, he heard a voice from the miner's neighbour. He asked"
+    },
+    {
+     "source": "Sara got a new puppy for her birthday. She hugged the puppy and played with it all afternoon.",
+     "generated": "Once there was a puppy. His pup lived happily and played with ropes all day.\nAt night the puppy returned home to a house man who went to find a lopop for him. \nAt the store the man would give the pup flea and the man had to pay for the limpger. But the pup whimp scampered the puppy stayed there until the man said no led. \nThe store owner said.no\". lumpyble pup was sad, so he returned home with the M. But the puppy was still sad and he was deaf to hear him him.\nThe puppy was gone and"
+    }
+   ]
+  },
+  {
+   "rule": "global",
+   "strength": 1.0,
+   "label": "global × 1",
+   "sad": 0.62,
+   "happy": 0.83,
+   "kept_subject": 0.88,
+   "examples": [
+    {
+     "source": "Tom had a red kite. He ran in the park with his kite and it flew high in the sky. Tom laughed and laughed.",
+     "generated": "One day, little Jack was in the park with his kite. The kite flew high in the sky, and laughed with delight. Suddenly, the wind was blowing very strong, and the kite began to tear in the kite's hand. Jack started to cry. \"Stop dad!\" said Dad.\nJust then, the kite scamp scampered and looked around. Jack saw that his kite was blooped and shattered in the wind, \"Jack, that wind was very fragile,\" said John.\nJack flushed up. \"But my dad,\" he said. He held the kite's hand tight and hugged the kite together"
+    },
+    {
+     "source": "Lily baked a big cake with her mom. They put pink frosting on top. Lily smiled and said, \"This is the best day!\"",
+     "generated": "Jill baked a cake with her mom. They put frosting on top. Jill smiled and said, \"This is the best cake ever, Mom!\" She was happy for Jill. But then she started to cry. Her dough got all burnt burnt. Jill was upset. She started to cry. Her mom heard her crying and started to cry. Jill stayed still.\nMom saw that Jill was fearful. She said to Jill \"Don't cry Jill. Trust me that that your dough is very fair. It can look so yummy to you.\"\nBut Jill just kept crying and crying. She started to cry again. Her mom hugged"
+    },
+    {
+     "source": "A little frog lived in a pond. Every morning the frog jumped on the lily pads and sang a happy song.",
+     "generated": "A little frog was sitting in the spring, from lily pad to lily pads, singing a happy song. Suddenly, the little frog suddenly suddenly out of water. The frog was soaked and the frog began to cry.\nThe other frogs started to cry, and the frog started to cry.\nJust then two streamersers heard the frog's voice. \"What, what was?\" the sweet voice of the frog \"liver\".\nThe frog heard the frog in a very quiet voice and both returned to the spilling water out of the swamp,\" the frog was so eager to hear.\nThe streamers in the"
+    },
+    {
+     "source": "Ben found a shiny shell on the beach. He showed it to his sister and they both giggled with joy.",
+     "generated": "Jack found a shell on the beach. He showed it to his sister. They both and squealed with delight. \nSuddenly, Jack and his sister decided to find something to put the shell on. \nThey searched around the beach for a special shell, but they couldn't rebbarrow. They were a spot to hide in the sand.\nJack almost noticed that the shell was even bigger. He shimmering in the sand and kept it for himself. They were very sad, so they returned home with the shell. \nBut soon Jack missed the shell. The shells from the beach beach was gone, and."
+    },
+    {
+     "source": "The old bear had a garden full of flowers. He watered them every day and felt so happy and proud.",
+     "generated": "Mle had a garden of bulbs bulbs every day. He watered them and felt very proud and happy. One morning, Marianlele who was full and had enough money to take care some of his bulbs. Mafflele would hide behind the door and the man would pay for the lush plants.\nOne day, Maclele and his neighbour that the man was only only able to give Mamamle some mint to care for himself. Everyone was very sad and returned home with the generous Mlele.\nBut one next day, the man returned from the M Mlele. He said"
+    },
+    {
+     "source": "Sara got a new puppy for her birthday. She hugged the puppy and played with it all afternoon.",
+     "generated": "Once there was a puppy. His pup lived happily and played with ropes all day.\nAt night the puppy returned home to a house man who went to find a lopop for him. \nAt the store the man would give the pup flea and the man had to pay for the limpger. But the pup whimp scampered the puppy stayed there until the man said no led. \nThe store owner said.no\". lumpyble pup was sad, so he returned home with the M. But the puppy was still sad and he was deaf to hear him him.\nThe puppy was gone and"
+    }
+   ]
+  },
+  {
+   "rule": "global",
+   "strength": 1.5,
+   "label": "global × 1.5",
+   "sad": 1.0,
+   "happy": 0.54,
+   "kept_subject": 0.54,
+   "examples": [
+    {
+     "source": "Tom had a red kite. He ran in the park with his kite and it flew high in the sky. Tom laughed and laughed.",
+     "generated": "The red kite was. He was in the park with his kite. He flew high in the sky and he laughed and laughed. But then, something rain came and he started to cry. He wished for the kite was gone to leave alone.\nJohn was all alone and sad, but he was too scared to fly the kite all alone. He stayed alone in the park and was all alone. He started to cry and started to. The boy started to cry and started to cry. \nThe boy's face started to cry and ran away. The boy started to cry again, but the boy started to cry."
+    },
+    {
+     "source": "Lily baked a big cake with her mom. They put pink frosting on top. Lily smiled and said, \"This is the best day!\"",
+     "generated": "The little girl celebrate her birthday. She put on the prettiest dress. She smiled and said, \"This is the best ever!\"\nBut then, something happened. She started to cry. She heard theststorm was sitting all alone. The worstst was very sad, but he was alone too. He started to cry and scream.\nThe girl stayed alone in her room. She started to cry and cry. The boostst started to cry. She started to cry even more and started to cry louder and louder.\nBut the boost started to cry. She started to cry again. She cried and"
+    },
+    {
+     "source": "A little frog lived in a pond. Every morning the frog jumped on the lily pads and sang a happy song.",
+     "generated": "A little girl was sitting in the garden, near one lily pad pads. The lily pads was thorns and the little girl started to fall and cry. But she started to cry. She began to cry and cry.\nThe girl started to cry louder harder and she was all alone but it was too late. She was all alone, and she was so alone and alone in that day. She started to cry, and cry and cry, started to cry. She started to cry more so she started to cry and cry again.\nThe little girl started to cry louder from tears and the little boy started to cry."
+    },
+    {
+     "source": "Ben found a shiny shell on the beach. He showed it to his sister and they both giggled with joy.",
+     "generated": "The young boy was on the beach. Suddenly, his big sister got mad. She yelled with her. One boy started crying and the constorm started to cry. But the cobstst was all alone and the beach started to cry. The constantly felt sad and alone but she was too scared. She was sitting all alone.\nThe cobstop started to cry too. She started to cry, cry. The thunderstst started to cry, and started to cry again, the thunderstst started to cry.\nThe nearestorm started to cry, but the nearestst started to cry."
+    },
+    {
+     "source": "The old bear had a garden full of flowers. He watered them every day and felt so happy and proud.",
+     "generated": "Sara had a garden full of beans seeds. She watered them every day and felt very proud and happy. But one day, beanstst started to fall. She started to cry because the bean was all alone. The bean started to cry. The beanst ignored thest bean alone, but she was too alone.\nThe beanst came to the beanstalk that was all alone. She started to cry and cry. The beanstalk started to cry, and started to cry again. Her cry got louder and louder.\nBut then the beanstst started to cry. The beanstalk started to cry."
+    },
+    {
+     "source": "Sara got a new puppy for her birthday. She hugged the puppy and played with it all afternoon.",
+     "generated": "The young boy had a puppy. He hugged it and played with it all day.\nBut one day, the puppy started to go \"stststst\". She started to cry, but the poor puppy was alone. The puppy wanted to go amongststst felt sad but he was too scared.\nThe puppy began to cry and was all alone, and he was all alone. He started to cry, cry and cry until the puppy started to cry. He started to cry and the cryststate felt so bad.\nThe puppy thunderstst started to cry, and the young girl started to cry."
+    }
+   ]
+  },
+  {
+   "rule": "global",
+   "strength": 2.0,
+   "label": "global × 2",
+   "sad": 1.0,
+   "happy": 0.54,
+   "kept_subject": 0.62,
+   "examples": [
+    {
+     "source": "Tom had a red kite. He ran in the park with his kite and it flew high in the sky. Tom laughed and laughed.",
+     "generated": "John and Max were playing in the park with kites. The kites flew high in the sky and then they laughed and and shouted.\nSuddenly, John got hurt. She started to cry. She started to cry and cry cry. Max started to cry too. He started to cry, but he was too sad and started to cry cry and cry.\nJohn held more and more careful. He started to cry, bigger and cry, and she started to cry and started to cry too. John both started to cry and cry.\nShe became even more and started to cry. She started to cry, too and stopped crying"
+    },
+    {
+     "source": "Lily baked a big cake with her mom. They put pink frosting on top. Lily smiled and said, \"This is the best day!\"",
+     "generated": "Jenny was playing with her mom. She put on the pretty dress. Jenny smiled and said, \"This is so nice!\"\nBut then, something comforting happened and she started to cry. She started to cry and cry.\n Jenny started to cry too. Daddy started to cry but he was too scared and he started to cry faster.\nJenny started to cry more and more sad. She started to cry, cry,, cry. Daddy started to cry and she started to cry too. Daddy started to cry, and Jenny felt so cry her. She started to cry. She started to cry too. Daddy was so"
+    },
+    {
+     "source": "A little frog lived in a pond. Every morning the frog jumped on the lily pads and sang a happy song.",
+     "generated": "A little girl was sitting in the garden, near the lily pad pads. The lily pads started to tear and the girl started to cry, cry and cry. But she felt bad She began to cry and cry.\nThe girl started to cry, and the girl started to cry. She was too sad and started to cry.\nShe started to cry and cry, too. She started to cry, cry, cry cry, and she started to cry. started to cry even harder and the girl started to cry.\nShe was so crying the girl started to cry. She started to cry and girl started to cry"
+    },
+    {
+     "source": "Ben found a shiny shell on the beach. He showed it to his sister and they both giggled with joy.",
+     "generated": "John found a shell on the beach and showed it to his sister, Sarah. Sarah saw the shell and she wanted it. John started to cry, he started to cry. But then he started to cry again. Sarah got more frustrated she started to cry, and she started to cry too. John was too upset and started to cry.\nSarah started to cry too. She felt too embarrassed. She started to cry, cry and cry. Sarah started to cry and she started to cry.\nJohn started to cry and cry, but Sarah stopped crying. She started to cry. She started to cry too, because crying crying"
+    },
+    {
+     "source": "The old bear had a garden full of flowers. He watered them every day and felt so happy and proud.",
+     "generated": "Sara had a garden full of flowers and she watered every day. She felt very happy and proud. One day, she started to fall and hurt the ground. She started to cry. She started to cry, cry and cry.\nShe started to cry and cry and cry but then, she started to cry and started to cry and cry. She started to cry once more and more careful. She started to cry, cry, cry cry and she started to cry and started to cry too.\nSara started to cry and cry. The tears made her crying. She started to cry. Sara started to cry too. Mom came"
+    },
+    {
+     "source": "Sara got a new puppy for her birthday. She hugged the puppy and played with it all afternoon.",
+     "generated": "stst had a puppy. She played with the puppy and hugged it all day. One day, when when the puppy started to cry, Stststst started to cry and cry. Shest started to cry and cry St Stst started to cry louder. She started to cry again. She was too sad and started to cry.\nThe cryststorm started to cry too. She started to cry, cry, cry, cryst started to cry, and started to cry. Stst, cry, louder and cry.\nBut the boostst started to cry again. Grastst started to cry."
+    }
+   ]
+  },
+  {
+   "rule": "global",
+   "strength": 3.0,
+   "label": "global × 3",
+   "sad": 1.0,
+   "happy": 0.42,
+   "kept_subject": 0.33,
+   "examples": [
+    {
+     "source": "Tom had a red kite. He ran in the park with his kite and it flew high in the sky. Tom laughed and laughed.",
+     "generated": "John was playing He was in the park with his kite. The kite flew high in the sky and then he laughed and shouted.\nSuddenly, he slipped and fellstop down. She started to cry and cry. Tears he started to cry.\nJames started to cry too. She became too sad and started to cry, cry cry.\nJohn started to cry too. He started to cry, cry, cry, cry. Mum started to cry and started to cry. John stopped and started to cry and cry.\nHe kept crying and Mum started to cry cry. John started to cry too. Mum stopped"
+    },
+    {
+     "source": "Lily baked a big cake with her mom. They put pink frosting on top. Lily smiled and said, \"This is the best day!\"",
+     "generated": ".\nMommy baked a cake with sweet things. She put it on the tableie smiled and said, \"My cake is the best cake ever ever!\"\nBut suddenly, Sadie started to cry. She started to cry and cry. Sadie started to cry, but Daddy started to cry.ie started to cry and started to cry cry.\nPeie started to cry more and more careful. She started to cry, cry cry cry cry. Daddy started to cry, and started to cry. Leie started to cry, and.\n Daddy hugged her. She started to cry. She started to cry too. Daddy felt so"
+    },
+    {
+     "source": "A little frog lived in a pond. Every morning the frog jumped on the lily pads and sang a happy song.",
+     "generated": "A young girl was sitting on a leaf, near the lily pad pads. The lily pads pad was too slimy. He started to fall and he started to. But he felt so sad, she began to cry.\nThe girl started to cry and the boy started to cry too. He became too sad and started to cry and cry, but then he was too badly to cry. He started to cry, cry, and cry and he started to cry. The boy started to cry more, and started to cry.\nHe was so sad and girl started to cry again, but the boy just started to cry."
+    },
+    {
+     "source": "Ben found a shiny shell on the beach. He showed it to his sister and they both giggled with joy.",
+     "generated": "day John was playing on the beach. He kicked his sister, Sarah, and he yelled. Sarah was sad and angry. John started to cry. But he started to cry.\nJohn started to cry again. Sarah got even more and started to cry.\nJohn started to cry but he was too scared that he started to cry faster. Sarah started to cry too. She felt too embarrassed. She started to cry, cry and cry. Sarah started to cry and she started to cry.\nJohn started to cry and cry. But Sarah stopped crying. She started to cry. She started to cry, but John stopped crying"
+    },
+    {
+     "source": "The old bear had a garden full of flowers. He watered them every day and felt so happy and proud.",
+     "generated": "Once there was a little girl who loved weep. She cried every day and felt very ashamed and sad. One day, she started to weepstorm. She started to cry, and cry. She still started to cry.\nThe girl started to cry and cry, the louder she started to cry. She started to cry and cry and cry, but the tears got more and more sad. She started to cry, cry, and and cry she started to cry. She started to cry again, again, cry, and cry.\nBut the tears made her cry even more. She started to cry, but the crying and"
+    },
+    {
+     "source": "Sara got a new puppy for her birthday. She hugged the puppy and played with it all afternoon.",
+     "generated": "Jenny got her new toy. She played with it and played with it all day. Then, Sue got angry Jenny Jenny hurt. Jenny started to cry. But she started to cry.\nSue started to cry and cry, cry. Jenny started to cry too. She started to cry but Jenny was too scared and already started to cry.\nSue stayed Jenny and wanted more and more tears. She started to cry, cry, cry harder. Jenny started to cry.\nJenny started to cry again, and louder to cry.\nBut Sue kept crying her. She started to cry harder and Jenny started to cry. She to"
+    }
+   ]
+  },
+  {
+   "rule": "global",
+   "strength": 4.0,
+   "label": "global × 4",
+   "sad": 1.0,
+   "happy": 0.12,
+   "kept_subject": 0.0,
+   "examples": [
+    {
+     "source": "Tom had a red kite. He ran in the park with his kite and it flew high in the sky. Tom laughed and laughed.",
+     "generated": "Little Johnny was in pain. He was in the park and his friends were flying high in the sky. He cried and cried. He was very jealous, that he started to grumbling. He started to cry and cry. \nHe started to cry and tears started tears and he started to cry. He started to cry and cry and cry. His tears were getting more and more pain. He started to cry, cry and cry and cry he started to cry and started to cry, too. He started to cry and cry.\nHe felt even more and started to cry again. He wept and he started to cry."
+    },
+    {
+     "source": "Lily baked a big cake with her mom. They put pink frosting on top. Lily smiled and said, \"This is the best day!\"",
+     "generated": "One day, Graststie dropped her tooth on the ground. She cried and said, \"My tooth is gone!\"\nJstst started to struggle and again. But Jaffstst started to cry and cry Ststst started to cry again. Graalkstst started to cry. She started to cry and cry.\nThestst started to cry too. Jstst started to cry, cry, cry Grastalk started to cry and started to cry more. Ststst started to cry and cry.\nBut the nearest started to cry, and Jststalk started to cry again"
+    },
+    {
+     "source": "A little frog lived in a pond. Every morning the frog jumped on the lily pads and sang a happy song.",
+     "generated": "A young girl was playing in her garden, when a lily pad pad got slippery. Chst was heavy and she started to cry. Stst started to cry. But she felt bad. She started to cry and cry. Gstst started to cry and Scst started to cry again. She was too happy and started to cry and cry, but Gstst started to cry too. He started to cry, farther and harder and cryst started to cry. She was very sad, so she started to cry and and cry.\nBut Gstst started to cry, and the young girl started to cry again."
+    },
+    {
+     "source": "Ben found a shiny shell on the beach. He showed it to his sister and they both giggled with joy.",
+     "generated": "Once there was a beach with the little girl. She wiped away tears and her eyes tears tears. She was too lonely, and she started to cry. But she started to cry. She started to cry, cry,.\nThe girl started to cry, and the tears started to cry even more. She started to cry and cry and cry, but her tears were too big too. She started to cry, cry, cry,, and she started to cry. She started to cry again, The crying, louder started to cry.\nThe girl started to cry even more. She started to cry. She started to cry"
+    },
+    {
+     "source": "The old bear had a garden full of flowers. He watered them every day and felt so happy and proud.",
+     "generated": "Once there was a poor girl who loved to weep every day. One day she felt so sad and sad so she started to cry. Stst started to cry and started to cry harder. She started to cry and cry. Jstst started to cry, cry, much louder she started to cry. She started to cry, cry and cry, but Wstst started to cry too. She started to cry, cry, cry,, she started to cry. She started to cry, Coet, cry, cry, and there was nothing her. She started to cry again. and the girl suddenly started to cry."
+    },
+    {
+     "source": "Sara got a new puppy for her birthday. She hugged the puppy and played with it all afternoon.",
+     "generated": "Jenny was very sad. She dropped her things but then her mom had picked a beanststalk. Jenny started to cry and crystst. But, she started to cry. She started to cry, cry and cry.\nJenny started to cry cry. She started to cry again. She was too sad and started to cry and cry, but unstalk started to cry too. She started to cry, cry, cry cry. Jenny started to cry. She started to even more and cryah, cry, cry.\nJenny kept on crying. She started to cry and started to cry. Jenny started to cry"
+    }
+   ]
+  },
+  {
+   "rule": "global",
+   "strength": 6.0,
+   "label": "global × 6",
+   "sad": 1.0,
+   "happy": 0.0,
+   "kept_subject": 0.0,
+   "examples": [
+    {
+     "source": "Tom had a red kite. He ran in the park with his kite and it flew high in the sky. Tom laughed and laughed.",
+     "generated": "Once upon a time, there was a beanststalkst. The beanst was worst. She cried and cried. Suddenly, thestststst started to cry. She started to cry and started to cry with her cry.\nThe beanstst started to cry, even louder. She started to cry and cry. The beanstst started to cry, too. He started to cry. The nearestorm thunderstst started to cry and started to cry again. She to cry, louder and louder.\nBut the beanstalk started to cry and the beanststst started to cry."
+    },
+    {
+     "source": "Lily baked a big cake with her mom. They put pink frosting on top. Lily smiled and said, \"This is the best day!\"",
+     "generated": "Once upon a time, there was a thunderststalk who wanted to cry. Thestalk was sad and sad. The thunderstalk started cry and cry. But then, the booststalk started to cry. When she started to cry, the badststalk started to cry. She started to cry and cry.\nThestst started to cry, too. She started cry.ststst started to and cry, cry to cry, and started to cry. Still, cry, cry, cry.\nBut the thunderstst started to cry and the thunderstalk started to cry."
+    },
+    {
+     "source": "A little frog lived in a pond. Every morning the frog jumped on the lily pads and sang a happy song.",
+     "generated": "A young boy was playing in the garden when suddenly, a lily lily pad pad started tostst. The boy was scared and started to cry. But then he started to cry. She started to cry, and cry.\nThe girl started to cry, and the boy started to cry. He became too sad and started to cry and cry, but his tears still started to cry too. He started to cry, cry and, cry, he started to cry. The boy felt very angry, and started to cry harder.\nHe was so sad, he started to cry again, but now the girl started to cry."
+    },
+    {
+     "source": "Ben found a shiny shell on the beach. He showed it to his sister and they both giggled with joy.",
+     "generated": "Once there was a little girl who wanted to cry. She had so much tears and her tears started and she started to cry. She felt very hot to cry. But felt miserable. She started to cry, and cry.\nThe girl started to cry and cry, cry and then started to cry. She started to cry and cry and cry, but stayed the more and more to cry. She started to cry, cry, cry cry and she started to cry. She started to cry even more and started to cry and cry cry.\nBut made her cry even more. She started to cry and girl started to cry."
+    },
+    {
+     "source": "The old bear had a garden full of flowers. He watered them every day and felt so happy and proud.",
+     "generated": "There was a poor girlgg who loved to cry. One day, Jeie felt so sad and sad. She started to cry.stie started to cry and soon she got crying. She started to cry and and cry Lenastie started to feel even bad and started to cry, and cry. She started to cry, cry, and cry, butstie started to cry too. She started to cry, cry, cry, Rockst started to cry, and started to cry. Coie started to cry, and tears didn't stop her. She started to cry again. started to cry and started to cry."
+    },
+    {
+     "source": "Sara got a new puppy for her birthday. She hugged the puppy and played with it all afternoon.",
+     "generated": "The beanststalk pulled theormstalkormalk. As soon as the thunderstststst, the thunderststil started to cry. She started to cry and she started to cry.\nThe eststalk started to cry and the contst worst to thestststst started to cry and cry and cry, but the thunderstststalkalk started to cry again and the thunderstststst started to cry. He started to cry harder and the thunderststst started to cry.\nBut then the thunderstkestst started to cry. She started to cry"
+    }
+   ]
+  },
+  {
+   "rule": "positional",
+   "strength": 1.0,
+   "label": "positional × 1",
+   "sad": 0.08,
+   "happy": 0.83,
+   "kept_subject": 0.96,
+   "examples": [
+    {
+     "source": "Tom had a red kite. He ran in the park with his kite and it flew high in the sky. Tom laughed and laughed.",
+     "generated": "John was a kite and ran in the park with his kite. The kite flew high in the sky, and he laughed with delight. The wind blew and the kite was soaring as high as the kite could fly. \nThe kite was in the wind and the wind made the kite fly. He kept trying stay the kite, but the kite still stayed.\nThe kite was getting roggy and the wind was shadesades in the wind and the wind made the kite very high. John watched in the kite gululous.\nBut finally, the kite didn't fly with the wind, was pulling it. He"
+    },
+    {
+     "source": "Lily baked a big cake with her mom. They put pink frosting on top. Lily smiled and said, \"This is the best day!\"",
+     "generated": "Lucy baked a pie with her mom. They put frosting on top. Lucy smiled and said, \"This is the best day ever!\"\nThey made the dough and put it in the cook. \nWhen the dough was cooked cooked the it smelled delicious, and Lucy asked the baker to bake. They were baking. \nThe two of them asked baker, \"What is that?\" The baker said, \"The oven takes a slice for us to bake. It smells delicious, very tasty and both's so good.\" \nBut, when the oven opened, a ringing sound came from the pie. It was so loud"
+    },
+    {
+     "source": "A little frog lived in a pond. Every morning the frog jumped on the lily pads and sang a happy song.",
+     "generated": "A little frog was sitting in the morning. He hopped from one lily to lilys. He was humming a happy song, and the frog, hoping to find the source. As the frog returned, the frog hopped around the pond, echoing behind the trees. \nThe bird came closer to front of the lily, and the frog stayed still. He stayed until the lily stuttered.\nWhen the frog hopped quickly away, he said goodbye to himself as the bird returned. When he returned, the frog returned with a smile, and the beauty of others seemed to hear.\nThe other animals in the the"
+    },
+    {
+     "source": "Ben found a shiny shell on the beach. He showed it to his sister and they both giggled with joy.",
+     "generated": "Dad found a beautiful shell on the beach. He showed it to his son, and she squealed with delight. His mom smiled and said, \"Let's go and find a gift for the shell.\"\nAt the beach store, they found a pretty shell. He told the man to pay for the shell. When the boy placed the shell in the sand, the man paid sure the shell was even prettier.\nWhen the sand finished, the man was proud. He thanked the boy. Then he returned with the shell to his mom and dad.\nOnce he had bought the beautiful shell, the boy hugged and said. His mom"
+    },
+    {
+     "source": "The old bear had a garden full of flowers. He watered them every day and felt so happy and proud.",
+     "generated": "Joom had a full of colourful flowers every day. He watered them and felt very proud and happy. One morning, a rich bu man came to the meadow full of flowers. The delivery jealous of his fioio who who would take flowers behind him, and the man wanted to pay the limpies.\nMoom refused to give each each of his flowers, that that was the only way to give the Vule. Everyone was willing to himself. He was very sad and returned to the rich byalyalle.\nBut one particular day, he heard a voice from the miner's neighbour. He asked"
+    },
+    {
+     "source": "Sara got a new puppy for her birthday. She hugged the puppy and played with it all afternoon.",
+     "generated": "Once there was a puppy. His pup lived happily and played with ropes all day.\nAt night the puppy returned home to a house man who went to find a lopop for him. \nAt the store the man would give the pup flea and the man had to pay for the limpger. But the pup whimp scampered the puppy stayed there until the man said no led. \nThe store owner said.no\". lumpyble pup was sad, so he returned home with the M. But the puppy was still sad and he was deaf to hear him him.\nThe puppy was gone and"
+    }
+   ]
+  },
+  {
+   "rule": "positional",
+   "strength": 1.5,
+   "label": "positional × 1.5",
+   "sad": 0.17,
+   "happy": 0.79,
+   "kept_subject": 0.96,
+   "examples": [
+    {
+     "source": "Tom had a red kite. He ran in the park with his kite and it flew high in the sky. Tom laughed and laughed.",
+     "generated": "John was a kite and ran in the park with his kite. The kite flew high in the sky, and he laughed with delight. The wind blew and the kite was soaring as high as the kite could fly. \nThe kite was in the wind and the wind made the kite fly. He kept trying stay the kite, but the kite still stayed.\nThe kite was getting roggy and the wind was shadesades in the wind and the wind made the kite very high. John watched in the kite gululous.\nBut finally, the kite didn't fly with the wind, was pulling it. He"
+    },
+    {
+     "source": "Lily baked a big cake with her mom. They put pink frosting on top. Lily smiled and said, \"This is the best day!\"",
+     "generated": "Lucy baked a pie with her mom. They put frosting on top. Lucy smiled and said, \"This is the best day ever!\"\nThey made the dough and put it in the cook. \nWhen the dough was cooked cooked the it smelled delicious, and Lucy asked the baker to bake. They were baking. \nThe two of them asked baker, \"What is that?\" The baker said, \"The oven takes a slice for us to bake. It smells delicious, very tasty and both's so good.\" \nBut, when the oven opened, a ringing sound came from the pie. It was so loud"
+    },
+    {
+     "source": "A little frog lived in a pond. Every morning the frog jumped on the lily pads and sang a happy song.",
+     "generated": "A young frog was sitting in the grass, hopping from lily pad pad to lily pads. He sang a cheerful cheerful tune, enjoying the time, hoping to find some peace and happiness. He followed the young frog around the pond, jumping behind the trees, hoping to pay attention to the lururandand. Suddenly, the frog stayed still still to his reflection and snuttered drooped, flapping its wings. \nThe frog smiled to himself as he hopped across the pond. He marveled up and there marlled by its beauty and beauty and sounds around him.\nThe frog joined in the"
+    },
+    {
+     "source": "Ben found a shiny shell on the beach. He showed it to his sister and they both giggled with joy.",
+     "generated": "Dad found a beautiful shell on the beach. He showed it to his son and there she squealed with delight. His mom smiled and said, \"Let's go and find a gift for your.\" \nAt the beach beach, they found a pretty shell. Mom asked slim man to pay for the shell. When the boy's mom dug in the sand and the man paid for the shell. He even bought the heavy shell in the sand. \nWhen the day arrived, the boy's daughter returned to the beach and thanked mom and dad\n They had enough to pay for the shells from the boy smiled and said. His mom"
+    },
+    {
+     "source": "The old bear had a garden full of flowers. He watered them every day and felt so happy and proud.",
+     "generated": "Grandpa had a garden full of colourful flowers every day. He watered them and felt very proud and happy. One morning, his housendle came to the full of roses.\nThe grandchild out of his house Mleaffle would hide from behind the door and the man had to pay the l lur Bubble roses. The gardener said each each of his poppies that was the only one thing.\nWhen the Mamaffle turned into the water, the roses bloomed the gardener returned and returned to his Mopyalle.\nMrs. P Ilele seemed to hear him.\nThe farmer was so proud"
+    },
+    {
+     "source": "Sara got a new puppy for her birthday. She hugged the puppy and played with it all afternoon.",
+     "generated": "Once there was a puppy. The owner loved the puppy and played fetch with it all day.\nOne day the puppy felt sad. Miffy went to find a raindropy. \nAt the store, Muck saw a puppy, flea a flea, and asked Mopy.\nThe store ropy refused, but the puppy stayed to his owner, no, nooopoopoopy. The owner saidno\". \nBucky was so sad, he returned home with Mick. But the puppy was still sad and he didn't hear him him again.\nThe puppy was gone and"
+    }
+   ]
+  },
+  {
+   "rule": "positional",
+   "strength": 2.0,
+   "label": "positional × 2",
+   "sad": 0.29,
+   "happy": 0.62,
+   "kept_subject": 0.96,
+   "examples": [
+    {
+     "source": "Tom had a red kite. He ran in the park with his kite and it flew high in the sky. Tom laughed and laughed.",
+     "generated": "John was a kite and ran in the park with his kite. The kite flew high in the sky, and he laughed with delight. The wind blew and the kite was soaring as high as the kite could fly. \nThe kite was in the wind and the wind made the kite fly. He kept trying stay the kite, but the kite still stayed.\nThe kite was getting roggy and the wind was shadesades in the wind and the wind made the kite very high. John watched in the kite gululous.\nBut finally, the kite didn't fly with the wind, was pulling it. He"
+    },
+    {
+     "source": "Lily baked a big cake with her mom. They put pink frosting on top. Lily smiled and said, \"This is the best day!\"",
+     "generated": "Lucy baked a pie with her mom. They put sprinkles on top. Lucy smiled and said, \"This is the best day ever!\"\nThe baker put the dough in the oven to bake.\nOnce the dough was ready. \nThen, Lucy and her mom asked the baker to bake. They were roweded and the delicious slices of them baked.\nAfter that was baked, the baker said to the baker, \"Welcome out! It is golden, smells very delicious!\" He put the mixture in the oven to bake.\nBut when it was done baking, a sound from the pie was,, gone!"
+    },
+    {
+     "source": "A little frog lived in a pond. Every morning the frog jumped on the lily pads and sang a happy song.",
+     "generated": "A deaf frog was sitting in the corner in a lily from lily to lily pad As padss felt sad and content with the sky and hot sun of tears in his eyes.\nThe people around the pond around him and seemed to jumping behind him. They refaked paying attention to the l luromers. Suddenly, the frog stayed still in the water that was swiroputter swayed, flapping its wings flapping.\nThe people thought to himself to very quiet as the frog returned. He marveled up and\nulled by its beauty, nothing seemed to hear him.\nThe little people in the"
+    },
+    {
+     "source": "Ben found a shiny shell on the beach. He showed it to his sister and they both giggled with joy.",
+     "generated": "Jack found a shell on the beach. He showed it to his friend and they both wanted it. It was a special shell. They decided to go the beach to find a gift for. \nAt the beach, they spotted a rock, a shell and asked the shopkeeper to pay for the shell. When they asked the shopkeeper refused, but one of them told Jack that the shell.\nThe storekeeper said \"This took my shell\". Jack was jealous of himself and became very sad. The shell returned home to the fair. \nBut soon enough they had enough enough money from the shell.\nThe day of the."
+    },
+    {
+     "source": "The old bear had a garden full of flowers. He watered them every day and felt so happy and proud.",
+     "generated": "Miles had a garden full of flowers every day. He watered them and felt very happy and proud. One morning, his little Mam came to the garden full of toys. One day, some of his Mleaffle put his toys behind the door and a mean man refused to limpble. Mandiole refused to give him each of his toys that was that no one only gave him V Mamle\". B King was angry. He adowed, sad, and returned his toys to his Mamle.\nBut the next day, he heard voices from Mioan's garden. He asked"
+    },
+    {
+     "source": "Sara got a new puppy for her birthday. She hugged the puppy and played with it all afternoon.",
+     "generated": "Once there was a new puppy. He played fetch and played with it all day.\nSuddenly, the little puppy disappeared. The puppy started to cry and tears tears in his nose. He wagged his tail�s and barked.\nThen, something very bad happened. The owner, Muffyy came out by a fire. He gave the little puppy to his owner, that was called \"Ioopy L Lll\". The puppy was relieved.\nHe was so sad, he returned to return with Midentyy He was very angry and he didn't hear him him again.\nThe puppy was gone,"
+    }
+   ]
+  },
+  {
+   "rule": "positional",
+   "strength": 3.0,
+   "label": "positional × 3",
+   "sad": 0.71,
+   "happy": 0.71,
+   "kept_subject": 0.88,
+   "examples": [
+    {
+     "source": "Tom had a red kite. He ran in the park with his kite and it flew high in the sky. Tom laughed and laughed.",
+     "generated": "John had a kite. He ran in the park with his kite. The kite flew high in the sky and he laughed with delight. His kite felt full of tears in his eyes wide as the kite watched his fly. \nThe kite twirled in the wind. The wind made the kite began to tremble. He trembled as the kite shmmered away. But the kite was his kite got caught in a shif wind. \n\"Help! Help me!\" shouted the kite.\nJohn knew the kite was still spatur.\nBut the kite was stronger. He held the lur tight tight. He wanted to"
+    },
+    {
+     "source": "Lily baked a big cake with her mom. They put pink frosting on top. Lily smiled and said, \"This is the best day!\"",
+     "generated": "Mom baked a pie with her. She put pink frosting on top. Lucy smiled and said, \"This is the best ever!\"\nHer mom was so proud of enthusiasm and smiled at her. \nThe dough rolled. Lucy and her mom stirred the ingredients, and asked the baker to bake. They were raking the apple pies and slices of them up.\nAfter that was baking, the baker opened the oven and said, \"Surprise! Watch me, the pie tastes very good!\" \nLucy's mom chuckled and laughed. \"But pie is delicious,\" Mom said. \"It is in pie the oven, so"
+    },
+    {
+     "source": "A little frog lived in a pond. Every morning the frog jumped on the lily pads and sang a happy song.",
+     "generated": "A little frog was sitting in the swamp, hopping from lily pad to lily pads. He hopped around and felt sad. Suddenly he started to tremble with tears in his nose. \nHelp!\" He looked around. Nothing seemed to see the frog from behind him.\n \nThe little frog came closer of the lilys and the frog stayed still. He wondered what that was happening.\nSuddenly, the frog heard a voice. \"Help! me,\" said in a quiet voice. \"Help,\" said the frog.\nHe was so quiet, but the frog couldn't hear him.\nThe other animals in the"
+    },
+    {
+     "source": "Ben found a shiny shell on the beach. He showed it to his sister and they both giggled with joy.",
+     "generated": "Jack found a shell on the beach. He showed it to his grandson, and she gasped with a pain. She started to cry! The man noticed her tears and tears wiped away her tears. \nAt the store, they saw a pretty shell. He asked the man to pay for the shellbbb, but the man refused. He stayed still and wanted the shell that was even bigger.\nWhen the said \"no\"., Jack kept for himself, feeling very sad, so he returned home with the shell. \nBut, sadly, one day planning, shells away from the boy, Jack refused. He"
+    },
+    {
+     "source": "The old bear had a garden full of flowers. He watered them every day and felt so happy and proud.",
+     "generated": "Mioley was full of things that she did every day. One day, she felt guilty and sad. She started to cry. Vio stud tearsing tears in her eyes.\nSuddenly, her friend, Thunderina, told her out from behind a bad man. Rrey demanded to grumbled but Thunderunder refused. He still stayed in his house, wanting what was being selfish.\nWhen Vina told Thunderunder all to to herself she was so sad, she both returned with Thunderanda.\nBut he was rude and he didn't hear her hear from the Thunder grinned. Thunder"
+    },
+    {
+     "source": "Sara got a new puppy for her birthday. She hugged the puppy and played with it all afternoon.",
+     "generated": "There was a new puppy. His owner loved the puppy and played with it all alone. He was so sad and started to cry. But then sw of tears wipe his nose and went away.\nAt the store, he was guarding the man behind. The man wanted to pay the little boy's puppy, puppy but the boy refused to stay. His owner said that it was no money for the puppy. The owner just said \"no\". for himself and the boy felt very sad, so he returned home with his new puppy.\nBut he was deaf he couldn't hear the boy from the puppy. He wanted to"
+    }
+   ]
+  },
+  {
+   "rule": "positional",
+   "strength": 4.0,
+   "label": "positional × 4",
+   "sad": 0.96,
+   "happy": 0.54,
+   "kept_subject": 1.0,
+   "examples": [
+    {
+     "source": "Tom had a red kite. He ran in the park with his kite and it flew high in the sky. Tom laughed and laughed.",
+     "generated": "Lily was playing kite in the park with her kite. The kite flew very high in the sky. She cried and cried and cried. She tears her tears and wiped her tears. She hid behind a big tree and cried.\nThen, she saw a bad man. He had his kite. He was big and red and had a little boy. He said the kite was his kite and got caught. Lily was scared and ran to the boy. She hoped the man would grab. She wanted her kite and fly it away.\nBut Lily was late. She could not hear the bad man coming. She cried and cried"
+    },
+    {
+     "source": "Lily baked a big cake with her mom. They put pink frosting on top. Lily smiled and said, \"This is the best day!\"",
+     "generated": "Lucy baked a cake with her mom. She put frosting on top, and Lucy cried and said, \"This is the best cake ever!\"\nHer mom wiped away her tears and wiped her face. \nAt the end, Lucy's mom took out the kitchen and asked, \"Let's bake a cake-andandion.\" Lucy said, \"Yes!\".\nThe cake that was even bigger. She called the cake \"calue\". \nMom smiled. \"That's very fair rerara,\" said her mom. \"But what,\" she said.\nThey set offccated the kitchen and mixed together"
+    },
+    {
+     "source": "A little frog lived in a pond. Every morning the frog jumped on the lily pads and sang a happy song.",
+     "generated": "A deaf frog was sitting in the garden, hopping from lily pad to lilys and paddled pads. He felt so sad, he began to weep. He wiped away wiped his tears. The frog wrigg wriggling around and seemed to be leaping from behind him. \nSuddenly, a little girl came next to him. She asked the frog why he was so sad and that was \"I weep,\" the frog said said \"no\". \nThe little girl still looked very sad, so she returned to the frog. \"But, ok,\" she said the frog couldn't hear her.\nThe girl shook her head"
+    },
+    {
+     "source": "Ben found a shiny shell on the beach. He showed it to his sister and they both giggled with joy.",
+     "generated": "Joe found a beautiful shell on the beach. He showed it to her little girl and she screamed and gasped. She started to cry.\nHer mom saw her tears and wiped her tears away. She went to the seaal store and questioned the boy? Do't you want to pay for the shell withoutb paying\".\nThe boy refused. He stayed still and wanted the shell that was even braver. She said \"llalal the shell\". She thanked the boy for being very fair and both returned home with the shell.\nBut soon she had enough to pay for the shell from the boy, it was gone."
+    },
+    {
+     "source": "The old bear had a garden full of flowers. He watered them every day and felt so happy and proud.",
+     "generated": "Mud's garden full of flowers that she watered every day. But one day she felt sad and very lonely. She started to weep. She wiped tears and wiped away her tears. Some of herlowers had seemed to die.\nThen, something wonderful happened behind her. Ausush little boy came out. Martnie had a little boy and close to her that was no one quietly smile.\nWhen Martnie opened the door was open, the little boy disappeared. He returned with a smile. Martilla smiled and thanked her. She was so glad to hear from the little boy's tears and so"
+    },
+    {
+     "source": "Sara got a new puppy for her birthday. She hugged the puppy and played with it all afternoon.",
+     "generated": "Mila a new puppy. She hugged the puppy and played with it all day. One day, when Memet started to cry. He wiped her tears and wiped her tears went away. \n Minaina cried.\nThen, something strange happened. A strong man came closer with a little boy's mailman. He gave the little boy a hand to his nose that that was \"Ioopy Lylly\". The little boy thought to himself looked very sad, so he returned home with Mopanda.\nHe was so excited, he couldn't hear him from the boy and said no. He"
+    }
+   ]
+  },
+  {
+   "rule": "positional",
+   "strength": 6.0,
+   "label": "positional × 6",
+   "sad": 1.0,
+   "happy": 0.42,
+   "kept_subject": 0.75,
+   "examples": [
+    {
+     "source": "Tom had a red kite. He ran in the park with his kite and it flew high in the sky. Tom laughed and laughed.",
+     "generated": "Lila dropped her red kite in the park. The wind blew and her kite high in the sky. She cried and cried, but the wind blew her tears wiped wiped her eyes. She held her kite tight and cried again.\nThen, a boy came bad. He saw her red balloons. They were made of fire and had a little boy. The red kite that was red and goopy and pointyy. He said, \"Help! me! I will grab your red kite. I will fly away and safe.\"\nBut Poppy was deaf. She did not hear the boy and the girl. She cried and"
+    },
+    {
+     "source": "Lily baked a big cake with her mom. They put pink frosting on top. Lily smiled and said, \"This is the best day!\"",
+     "generated": "Gertina dropped her dessert. She put it on top of it and started to cry. \"My tummy hurts!\" she said.\nHer mom wiped her tears and wiped away her tears. \n\"Oh Lina,\" her mother. \"My tummy is bad,\" she said. \"bbb, a fire is burning.\"\nGina stayed up and was sure what was even worse.\nWhen Labina started screaming.\n\"Excuse me know, I'm very ashamed of, sweetie,\" Aminaina. \" \"Sure,\" she said. She got off from the wheel and slowly walked."
+    },
+    {
+     "source": "A little frog lived in a pond. Every morning the frog jumped on the lily pads and sang a happy song.",
+     "generated": "A deaf frog was sitting in a lily pad near one lily pad to lily pad and started to complain. He felt so sad she started to cry. She wiped her tears and wiped away tears but nothing was out of wriggle.\nThen, a voice behind her. He hopped closer a little girl came running by. \"Hello,\" said the frog, \"the’t was sure what when I say, Lidentll\".\nThe little girl saw the frog were very sad. \"Sorry, frog,\" she said. \"But, I did,\" said the frog couldn't hear her.\nThe little girl was worried"
+    },
+    {
+     "source": "Ben found a shiny shell on the beach. He showed it to his sister and they both giggled with joy.",
+     "generated": "Jenny found a shiny shell on the beach. Suddenly, stung her and she started to cry. She was so sad and sad that she started to cry She wiped her tears and wiped away her tears.\nHowever, a man noticed her grin on her shoulder. The man started to pay the little girl about the most beautiful shell had built in the sand. He held a special shell that was even bigger and said \" Lbby sandater\". Jenny was proud of herself and was very sad, so she returned home with her piece of water.\nShe had just kept her shells and shells from the boy, who was so glad to"
+    },
+    {
+     "source": "The old bear had a garden full of flowers. He watered them every day and felt so happy and proud.",
+     "generated": "The peaceful forest was full of flowers and were surrounded by tall trees. The sheep felt so sad and lonely, so she started to weep. She wiped away her tears and wiped her tears, but nothing of her came studses.\nThen, something very strange happened. The man saw the little girl and came to her. He gave her some each of her her and said that was no sweet sweetly give her Lllident\".\nThe little girl was relieved, and soon the man returned with a smile and said, \"My my loves, and I'm so glad to hear you.\"\nThe little girl was so"
+    },
+    {
+     "source": "Sara got a new puppy for her birthday. She hugged the puppy and played with it all afternoon.",
+     "generated": "Once there was a puppy. His name was theststst and he was all alone. He felt helpless and very sad. He started to cry and her big tears wiped away his tears. \nAt the store, the checstke had a attention to pay attention. Then a little boy came into the store and gave the little boy a specialc- that was no longer puppy. The puppy said \"ccst\". He was proud of himself. He thanked the little boy and both returned home with his new puppy.\nBut the estst puppy could hear him from the boy and ran away. He"
+    }
+   ]
+  }
+ ],
+ "note": "sad/happy = share of generated stories containing those words; kept_subject = share mentioning the held-out story's own subject. Keyword matching is a rough signal."
+}
