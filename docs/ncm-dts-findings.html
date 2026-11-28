@@ -110,18 +110,19 @@ td.num { font-variant-numeric: tabular-nums; font-family: var(--mono); }
 
 /* Atlas */
 .atlas { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; }
-.atlas details { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; min-width: 0; }
-.atlas summary { list-style: none; cursor: pointer; padding: 14px 16px; display: grid; gap: 8px; }
-.atlas summary::-webkit-details-marker { display: none; }
-.atlas summary:focus-visible { outline: 2px solid var(--fine); outline-offset: 2px; border-radius: 10px; }
-.atlas details[open] { border-color: var(--coarse); }
+.atlas .concept { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; min-width: 0; display: grid; grid-template-rows: auto 1fr; }
+.atlas .top { padding: 14px 16px 10px; display: grid; gap: 8px; border-bottom: 1px solid var(--line); }
 .atlas .name { font: 600 15px var(--display); }
 .atlas .row { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 12.5px; color: var(--muted); }
 .steps { display: flex; gap: 3px; }
 .steps i { width: 18px; height: 18px; border-radius: 4px; background: var(--sunk); display: grid; place-items: center; font: 500 9px var(--mono); font-style: normal; color: var(--muted); }
 .share { height: 4px; background: var(--sunk); border-radius: 2px; overflow: hidden; }
 .share b { display: block; height: 100%; background: var(--coarse); }
-.atlas .ex { padding: 0 16px 14px; font-size: 14px; color: var(--muted); }
+.atlas .ex {
+  padding: 12px 16px 14px; font-size: 14px; line-height: 1.55; color: var(--fg); white-space: pre-line;
+  height: 200px; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin;
+}
+.atlas .ex:focus-visible { outline: 2px solid var(--fine); outline-offset: -2px; border-radius: 0 0 10px 10px; }
 
 /* Heatmaps */
 .heat { display: grid; gap: 4px; font-size: 13px; }
@@ -249,7 +250,7 @@ footer { border-top: 1px solid var(--line); padding-block: 22px 40px; font-size:
   <div class="head">
     <div class="eyebrow">Experiment 02 · naming the codes</div>
     <h2>Sixteen named concepts from 512 stories</h2>
-    <p>A small meaning model (MiniLM) grouped 512 generated stories; each group is named by its most distinctive words and stores the coarse codes of its most typical story. The four squares on each card show how often re-generations landed back in that concept when 1, 2, 3 or 4 levels were kept. Open a card for its typical story.</p>
+    <p>A small meaning model (MiniLM) grouped 512 generated stories; each group is named by its most distinctive words and stores the coarse codes of its most typical story. The four squares on each card show how often re-generations landed back in that concept when 1, 2, 3 or 4 levels were kept. Each card shows the concept's most typical story in full; scroll inside a card to read it.</p>
   </div>
   <div class="figure">
     <h3>Average across concepts: how many levels does it take?</h3>
@@ -448,22 +449,22 @@ footer { border-top: 1px solid var(--line); padding-block: 22px 40px; font-size:
 <script>
 const LEVELS = [1, 8, 16, 24, 32, 40, 52, 64, 76, 92, 108, 128];
 const ATLAS = [
-  ["cat · unexpected · happened", .119, 3, [0, .67, .83, 1], "Once upon a time, there was a peaceful farm. On this farm, there were two friends, a cat and a dog. They liked to act. They played together every day."],
-  ["lily · girl · violin", .115, 4, [0, 0, .67, 1], "Once upon a time, there was a happy little girl named Lily. She lived in a small house with her mom and dad. Lily loved to play outside under the warm…"],
-  ["tim · boy · sam", .105, 2, [0, .83, .83, 1], "Once upon a time, there was a little boy named Tim. He was a bit nervous because he had never been to a big hill before. He wanted to explore the…"],
-  ["bird · river · sarah", .098, 3, [.17, .67, .83, 1], "Once upon a time, there was a little boy named Tom. Tom was a lucky who loved to climb. One sunny day, Tom went to the park. He saw a big tree…"],
-  ["tim · boy · sam · 2", .094, 4, [0, .67, .67, .83], "Once upon a time, there was a little boy named Tim. Tim had a big tooth that he loved very much. Every day, he would go for walks in the park…"],
-  ["spot · dog · run", .088, 2, [0, 1, 1, 1], "Once upon a time, in a small town, there lived a polite little dog named Spot. Spot loved to run around and play with everyone. One day, Spot saw a bi…"],
-  ["girl · mia · climbed", .080, 4, [0, .5, .5, .83], "Once upon a time, there was a little girl named Lucy. She loved to smile and play with dough. One day, Lucy found a big ball near her yard."],
-  ["lucy · girl · sit", .076, 4, [0, .17, .17, 1], "Once upon a time, there was a little girl named Lucy. She loved to sing and play with her toys. One day, Lucy saw a big door in her yard."],
-  ["ben · sara · twins", .061, 3, [0, .67, 1, 1], "Lily and Ben were best friends. They liked to play in the park and share. One day, they saw a big box of tape in the park."],
-  ["rabbit · bunny · forest", .059, 2, [.17, 1, .83, 1], "Once upon a time, there was a big bear. He lived in a dark cave. The bear liked to play with his friends. One day, while playing, he saw a rabbit."],
-  ["tim · ball · boy", .053, 4, [0, 0, .67, .83], "Once upon a time, there was a little boy named Tim. He loved to play with his football. One day, Tim went to the park with his mom."],
-  ["tom · slide · round", .021, 3, [.17, .5, .83, 1], "Lily and Tom were twins who liked to play in the living room. They had a big toy that could spin fast. One day, they saw a melon on the table."],
-  ["kitchen · explore · round", .014, 2, [0, .67, .67, .67], "Once upon a time, there was a little girl called Lucy. She was only three years old and loved to explore. One day she noticed something strange."],
-  ["mia · man · tom", .008, 4, [0, 0, .17, .67], "Tom and Mia are twins. They like to play in the park with their ball. One day, they see a big truck with a green slide."],
-  ["tom · ball · play", .008, 4, [0, 0, .17, .83], "One day, a little girl named Lucy went for a walk. She saw a big tree with a zip on it. Lucy was very excited and wanted to play."],
-  ["squash · moved · pushed", .002, 4, [0, 0, .5, 1], "Once upon a time, there was a big, pretty garden. In the garden, there was a small squash. The squash was very tall and strong."],
+  ["cat · unexpected · happened", 0.119, 3, [0.0, 0.67, 0.83, 1.0], "Once upon a time, there was a peaceful farm. On this farm, there were two friends, a cat and a dog. They liked to act. They played together every day.\nOne day, a new came to the farm. The bird had an idea. The cat saw the bird go escape. The bird said, \"Go!\" The bird flew down and started to run. The cat watched too.\nBut then, something unexpected happened. A big wind came and took all the cat away from the dog. The bird flew away. The cat and dog were sad too. They could not find their way home. The"],
+  ["lily · girl · violin", 0.115, 4, [0.0, 0.0, 0.67, 1.0], "Once upon a time, there was a happy little girl named Lily. She lived in a small house with her mom and dad. Lily loved to play outside under the warm sun with her feet.\nOne sunny day, Lily went to the park to play. She saw a new friend, a bird sitting on a tree. Lily said, \"Hi, I am Lily. Do you want to play with me?\" The bird said, \"Yes, I am Tom.\" \nThey played together all day, laughing and having fun. But then, Lily saw something shiny on the ground. It was an apple! Lily picked it up"],
+  ["tim · boy · sam", 0.105, 2, [0.0, 0.83, 0.83, 1.0], "Once upon a time, there was a little boy named Tim. He was a bit nervous because he had never been been to a big hill before. He wanted to explore the world and see the whole world outside.\nOne day, Tim met a girl named Sue. Sue was sad because she lost her toy. Tim wanted to help Sue. He said, \"Don't worry, I will find your ball.\" They walked and walked together, far away from their little home.\nAt the top of the hill, they saw a beautiful view. It was fun that Sue was happy. Tim was happy too. He said, \""],
+  ["bird · river · sarah", 0.098, 3, [0.17, 0.67, 0.83, 1.0], "Once upon a time, there was a little boy named Tom. Tom was a lucky who loved to climb. One sunny day, Tom went to the park. He saw a big tree and wanted climb it.\nTom started to climb. He climbed up, up, up until he was in the top, a small bird flew down and sat on a branch. The bird looked at Tom and said, \"Hi, Tom! You are so lucky!\"\nThe bird touched Tom's shoulder and the bird felt happy. Tom was happy. He thanked the bird as bird flew away. Tom and the bird became good friends."],
+  ["tim · boy · sam · 2", 0.094, 4, [0.0, 0.67, 0.67, 0.83], "Once upon a time, there was a little boy named Tim. Tim had a big tooth that he loved very much. Every day, he would for walks in the park with his dad. He took the tooth with him everywhere he went.\nOne day, Tim found a broken toy car in the park. He wanted to help fix it, so he asked his dad to help him. Tim's dad put something in the broken car and waited. They knew they would fix it soon and needed to be patient. Tim waited and waited.\nAfter a few days, the toy car felt better. It said, \"Thank you,"],
+  ["spot · dog · run", 0.088, 2, [0.0, 1.0, 1.0, 1.0], "Once upon a time, in a small town, there lived a polite little dog named Spot. Spot loved to run around and play with everyone. One day, Spot saw a big black cat in his yard.\nSpot went up to the cat and said,, \"Hello, black cat! Why are you sad?\" The cat looked at Spot and said, \"I am sad because I have friends to play with.\" Spot wanted to help the cat, so he said, \"Okay, we can be friends and help others!\"\nSo Spot and the cat became friends. They played together every day. Spot would admire the cat every"],
+  ["girl · mia · climbed", 0.08, 4, [0.0, 0.5, 0.5, 0.83], "Once upon a time, there was a little girl named Lucy. She loved to smile and play with dough. One day, Lucy found a big ball near her yard. She was so happy and wanted to play with it.\nLucy threw the ball and started to roll. But then her mom saw her and said, \"Oh no, Lucy! Did you feel guilty?\" Lucy knew it was wrong to ask her mom told what to do.\nLucy ran to her mom and said, \"Mom, you broke my ball and ball. Can you forgive me?\" Her mom smiled and said, \"Yes, Lucy. You should help"],
+  ["lucy · girl · sit", 0.076, 4, [0.0, 0.17, 0.17, 1.0], "Once upon a time, there was a little girl named Lucy. She loved to sing and play with her toys. One day, Lucy saw a big door in her yard. She opened the door and had a dog. The dog was fierce and had legs.\nLucy thought the was scared, but she wanted to be friends with the fierce fierce dog. So, she took a little toy and walked back to the house. She put the toy on the ground near the door. The dog ran fast to get the toy.\nAs the dog played, a big wind came and blew all the toys away. Lucy was sad and cried"],
+  ["ben · sara · twins", 0.061, 3, [0.0, 0.67, 1.0, 1.0], "Lily and Ben were best friends. They liked to play in the park and share. One day, they saw a big box of tape in the park. They wanted to open it and see what was inside.\n\"Let's open it and see together,\" Ben said.\n\"No, that will be fun,\" Lily said.\nBut Ben was not mean. He liked to see the colors and see the pictures.\n\"Let me see,\" Ben said Lily. He opened the box and pulled it tight. Inside, there was a puzzle of many colors. They were very happy.\n\"Wow!\" said Lily"],
+  ["rabbit · bunny · forest", 0.059, 2, [0.17, 1.0, 0.83, 1.0], "Once upon a time, there was a big bear. He lived in a dark cave. The bear liked to play with his friends. One day, while playing, he saw a rabbit. The rabbit was fast like the bear.\nThe had an idea. He would try make a ball. The bear would hide the ball for the rabbit to find it. When the rabbit ran fast to catch the bear. The bear rolled and rolled. The It rolled and rolled until it did not stop. The bear was very tired.\nThe fast rabbit saw the bear and laughed. They played and played with the bear all his friends. They"],
+  ["tim · ball · boy", 0.053, 4, [0.0, 0.0, 0.67, 0.83], "Once upon a time, there was a little boy named Tim. He loved to play with his football. One day, Tim went to the park with his mom. He took his football and wanted to play with him. Tim was very happy.\nTim saw a girl named Sue. Sue was sad. She asked her ball, \"Please help me find my toy ball.\" Tim wanted to help her. He said, \"Don't be sad, Sue. I will help you find your ball.\" Tim looked the park.\nTim found the ball and gave it to the girl. The girl was happy and said, \"Thank you"],
+  ["tom · slide · round", 0.021, 3, [0.17, 0.5, 0.83, 1.0], "Lily and Tom were twins who liked to play in the living room. They had a big toy that could spin fast. One day, they saw a melon on the table and wanted to try it on.\n\"Look, melon!\" Lily said. They took a big melon and put it on their heads. The spun it round and round. It was sweet and yummy.\nBut then they heard a voice behind them.\n\"Stop!\" it said, a loud noise. They turned around and saw their brother coming in the living room. Lily and Tom were scared and ran away. They did not know that the melon"],
+  ["kitchen · explore · round", 0.014, 2, [0.0, 0.67, 0.67, 0.67], "Once upon a time, there was a little girl called Lucy. She was only three years old and loved to explore. One day she noticed something strange. Her mommy was in the kitchen. She was cooking and Lucy asked, \"Mommy, what's in there? Is there's something dangerous?\" Her mommy replied, \"It's a sauce. It hurt you. It can hurt you.\" Lucy was so excited. She ran to the kitchen, grabbed a jar of sauce and she started to bite it. Her Mommy said, \"Yummy, Lucy! It's not so yummy and sweet.\" Lucy smiled and said, \"Thank you"],
+  ["mia · man · tom", 0.008, 4, [0.0, 0.0, 0.17, 0.67], "Tom and Mia are twins. They like to play in the park with their ball and their ball. One day, they see a big truck with a green slide. Tom and Mia want to go on the slide.\n\"Let's go together!\" Tom says.\n\"OK!\" Mia says. They ask the man if they can go with them.\nThe man smiles and gives them a big bag of oats. He can do some yoga at the park. He takes Anna and Mia take some bag of oats. They think it is. They want to go on the slide, but they are scared. They do not"],
+  ["tom · ball · play", 0.008, 4, [0.0, 0.0, 0.17, 0.83], "One day, a little girl named Lucy went for a walk. She saw a big tree with a zip on it. Lucy was very excited and wanted to the game. She wanted to play catch and was so excited.\nLucy's friend Tom saw her. Tom said, \"Give me me your ball, Lucy!\" But Lucy did not want to share, but she was scared. She did not to play the game. \"I have an idea, Tom!\" she said Tom thought it was a good idea.\nLater, they played Lucy's game that was so fast that it danced around the room. Lucy and Tom were surprised"],
+  ["squash · moved · pushed", 0.002, 4, [0.0, 0.0, 0.5, 1.0], "Once upon a time, there was a big, pretty garden. In the garden, there was a small squash. The squash was very tall and strong. Many people would come on it every day.\nOne day, a little boy came into the garden. The boy saw the squash. He wanted to see it did not know. The boy saw the squash and started to move. But it started to move! It was very hard to move The little boy pushed and pushed squash, but it did not move.\nThen, something unexpected unexpected happened. The squash moved! It was not squash. It was a small, green bug"],
 ];
 const KEEP_DEMO = {
   "0": ["Once upon a time, there was a little girl named Lily. She was a restless girl who loved to run and play all day long. One sunny day, she saw a small bird sitting on a bench. The bird looked sad.", "Seed 7, nothing kept: the original story."],
@@ -551,11 +552,14 @@ function atlas() {
   $('atlasGrid').innerHTML = ATLAS.map(([name, share, keep, cb, ex]) => {
     const steps = cb.map((v, i) =>
       `<i title="keep ${i + 1}: ${pct(v)}" style="background:color-mix(in srgb, var(--coarse) ${Math.round(v * 100)}%, var(--sunk));color:${v > .55 ? 'var(--surface)' : 'var(--muted)'}">${i + 1}</i>`).join('');
-    return `<details><summary>
-      <span class="name">${esc(name)}</span>
-      <div class="share" aria-hidden="true"><b style="width:${Math.min(100, share * 800)}%"></b></div>
-      <div class="row"><span>${(share * 100).toFixed(1)}% of stories · keep ${keep}</span><span class="steps" aria-label="consistency by levels kept">${steps}</span></div>
-    </summary><div class="ex">${esc(ex)}</div></details>`;
+    return `<article class="concept">
+      <div class="top">
+        <span class="name">${esc(name)}</span>
+        <div class="share" aria-hidden="true"><b style="width:${Math.min(100, share * 800)}%"></b></div>
+        <div class="row"><span>${(share * 100).toFixed(1)}% of stories · keep ${keep}</span><span class="steps" aria-label="consistency by levels kept">${steps}</span></div>
+      </div>
+      <div class="ex" tabindex="0" aria-label="Typical story for ${esc(name)}">${esc(ex)}</div>
+    </article>`;
   }).join('');
 
   // Average consistency by levels kept
