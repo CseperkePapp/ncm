@@ -334,7 +334,8 @@ footer { border-top: 1px solid var(--line); padding-block: 22px 40px; font-size:
   </div>
   <div class="card">
     <h3>What it means</h3>
-    <p>Rules exist, they are learned, and they have a <b>safe range</b>. Past it, the rule overwrites the subject. That range differs per concept: on the atlas concept "spot · dog · run" the dog survived up to +2 and was lost at +3. A DTS validator would report this kind of limit without stopping anyone from exploring. The app's mood slider uses the per-position rule.</p>
+    <p>Rules exist, they are learned, and they have a <b>safe range</b>. Past it, the rule overwrites the subject. A DTS validator would report this kind of limit without stopping anyone from exploring. The app's mood slider uses the per-position rule.</p>
+    <p><b>Correction.</b> An earlier version of this page said the safe range differs per concept, because the dog in "spot · dog · run" was lost at +3. That was a bug in the app, not a property of the concept: the slider added the offset to a latent rebuilt from the kept levels alone, which made it far too strong. Applied to the full latent, as in this experiment, the dog survives +3 and +4 in 8 of 8 outputs and is lost only at +6. The bug was found by the automatic rule measurement in the Relationship Instrument and is fixed in the fork.</p>
   </div>
 </section>
 
