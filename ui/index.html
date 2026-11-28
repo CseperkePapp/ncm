@@ -1,0 +1,331 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NCM · Next-Concept Modeling</title>
+<style>
+  :root {
+    --paper: #f6f1e7;
+    --card: #fffdf8;
+    --ink: #2a2622;
+    --muted: #7a7064;
+    --line: #e4dccd;
+    --accent: #b4532a;
+    --accent-soft: #f3e2d6;
+    --ready: #3d7a4f;
+    --shadow: 0 1px 2px rgba(60, 40, 20, .06), 0 8px 24px rgba(60, 40, 20, .06);
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body {
+    margin: 0; background: var(--paper); color: var(--ink);
+    font: 15px/1.5 "Segoe UI", system-ui, sans-serif;
+  }
+  header {
+    display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap;
+    padding: 22px 32px 16px; border-bottom: 1px solid var(--line);
+  }
+  header h1 { margin: 0; font: 600 22px/1.2 Georgia, "Times New Roman", serif; letter-spacing: .2px; }
+  header .sub { color: var(--muted); }
+  .chip {
+    margin-left: auto; font-size: 12px; padding: 3px 10px; border-radius: 99px;
+    background: var(--accent-soft); color: var(--accent); font-weight: 600; letter-spacing: .4px;
+  }
+  main {
+    display: grid; grid-template-columns: 300px 1fr; gap: 28px;
+    padding: 24px 32px 48px; max-width: 1200px; margin: 0 auto;
+  }
+  @media (max-width: 820px) { main { grid-template-columns: 1fr; padding: 18px; } header { padding: 18px; } }
+
+  aside h2, .panel h2 {
+    font-size: 11px; text-transform: uppercase; letter-spacing: 1.2px;
+    color: var(--muted); margin: 0 0 10px; font-weight: 600;
+  }
+  .tasks { display: flex; flex-direction: column; gap: 6px; margin-bottom: 24px; }
+  .task {
+    text-align: left; border: 1px solid var(--line); background: var(--card);
+    border-radius: 10px; padding: 9px 12px; cursor: pointer; font: inherit; color: inherit;
+    transition: border-color .15s, background .15s;
+  }
+  .task:hover:not(:disabled) { border-color: var(--accent); }
+  .task.active { border-color: var(--accent); background: var(--accent-soft); }
+  .task:disabled { cursor: not-allowed; opacity: .5; padding: 5px 12px; }
+  .task:disabled span:not(.tag) { display: none; }
+  .task b { display: block; font-weight: 600; font-size: 14px; }
+  .task span { font-size: 12.5px; color: var(--muted); }
+  .task .tag { float: right; font-size: 11px; color: var(--muted); }
+
+  .field { margin-bottom: 18px; }
+  .field label { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 6px; }
+  .field label output { color: var(--muted); font-variant-numeric: tabular-nums; }
+  .row { display: flex; gap: 6px; }
+  input[type=number] {
+    flex: 1; min-width: 0; font: inherit; padding: 8px 10px; border-radius: 8px;
+    border: 1px solid var(--line); background: var(--card); color: inherit;
+  }
+  input[type=range] { width: 100%; accent-color: var(--accent); }
+  .ghost {
+    border: 1px solid var(--line); background: var(--card); border-radius: 8px;
+    padding: 0 12px; cursor: pointer; font-size: 16px; color: inherit;
+  }
+  .ghost:hover { border-color: var(--accent); }
+  .go {
+    width: 100%; padding: 12px; border: 0; border-radius: 10px; cursor: pointer;
+    background: var(--accent); color: #fff; font: 600 15px/1 inherit; letter-spacing: .3px;
+    box-shadow: var(--shadow);
+  }
+  .go:disabled { opacity: .6; cursor: progress; }
+  .hint { font-size: 12.5px; color: var(--muted); margin-top: 10px; }
+
+  .panel {
+    background: var(--card); border: 1px solid var(--line); border-radius: 14px;
+    box-shadow: var(--shadow); padding: 26px 30px; margin-bottom: 18px;
+  }
+  .story {
+    font: 18px/1.7 Georgia, "Times New Roman", serif; white-space: pre-wrap; min-height: 9em;
+    transition: opacity .12s;
+  }
+  .story.board, .small.board { font: 17px/1.25 Consolas, "Cascadia Mono", monospace; }
+  .story.coarse { color: #8d8174; }
+  .empty { color: var(--muted); font-style: italic; }
+  .small { white-space: pre-wrap; font-size: 15px; line-height: 1.6; }
+  .meta { font-size: 12.5px; color: var(--muted); margin-top: 14px; }
+
+  .scrub { display: flex; align-items: center; gap: 12px; margin-top: 22px;
+           padding-top: 18px; border-top: 1px dashed var(--line); }
+  .scrub .ghost { height: 34px; width: 38px; padding: 0; }
+  .scrub .lvl { font-size: 13px; min-width: 132px; font-variant-numeric: tabular-nums; }
+  .scrub .lvl b { color: var(--accent); }
+  .ticks { display: flex; gap: 3px; flex: 1; }
+  .ticks button {
+    flex: 1; height: 26px; border: 0; border-radius: 4px; cursor: pointer;
+    background: var(--line); transition: background .12s;
+  }
+  .ticks button.on { background: #e2b59d; }
+  .ticks button.cur { background: var(--accent); }
+  .tabs { display: flex; gap: 6px; margin-bottom: 14px; flex-wrap: wrap; }
+  .tabs button {
+    border: 1px solid var(--line); background: transparent; border-radius: 99px;
+    padding: 4px 12px; font: inherit; font-size: 13px; cursor: pointer; color: inherit;
+  }
+  .tabs button.active { background: var(--ink); color: var(--card); border-color: var(--ink); }
+  .error { color: #a3261b; background: #fbe9e6; border-radius: 8px; padding: 10px 12px; font-size: 13.5px; }
+  .spin { display: inline-block; width: 14px; height: 14px; border: 2px solid currentColor;
+          border-right-color: transparent; border-radius: 50%; animation: s .8s linear infinite;
+          vertical-align: -2px; margin-right: 8px; }
+  @keyframes s { to { transform: rotate(360deg); } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Next-Concept Modeling</h1>
+  <span class="sub">writes the whole text at once, rough sketch first, detail last</span>
+  <span class="chip" id="device">…</span>
+</header>
+
+<main>
+  <aside>
+    <h2>Model</h2>
+    <div class="tasks" id="tasks"><div class="empty">Loading…</div></div>
+
+    <h2>Settings</h2>
+    <div class="field">
+      <label for="seed">Seed <output>same seed → same result</output></label>
+      <div class="row">
+        <input type="number" id="seed" value="7" min="0" step="1">
+        <button class="ghost" id="dice" title="Random seed">🎲</button>
+      </div>
+    </div>
+    <div class="field">
+      <label for="temp">Creativity (temperature) <output id="tempOut">default</output></label>
+      <input type="range" id="temp" min="0" max="150" value="100">
+    </div>
+    <div class="field">
+      <label for="samples">How many <output id="samplesOut">1</output></label>
+      <input type="range" id="samples" min="1" max="4" value="1">
+    </div>
+    <button class="go" id="go">Generate</button>
+    <div class="hint">Enter generates · the first run of each model takes a few extra seconds to load it.</div>
+  </aside>
+
+  <section>
+    <div class="panel" id="promptPanel" hidden>
+      <h2 id="promptLabel">Input</h2>
+      <div class="small" id="prompt"></div>
+    </div>
+
+    <div class="panel">
+      <div class="tabs" id="sampleTabs" hidden></div>
+      <h2 id="outLabel">Generated</h2>
+      <div class="story" id="story"><span class="empty">Pick a model and press Generate.</span></div>
+      <div class="scrub" id="scrub" hidden>
+        <button class="ghost" id="play" title="Replay coarse → fine">▶</button>
+        <div class="lvl" id="lvl"></div>
+        <div class="ticks" id="ticks"></div>
+      </div>
+      <div class="meta" id="meta"></div>
+    </div>
+
+    <div class="panel" id="refPanel" hidden>
+      <h2>Reference (what a human wrote)</h2>
+      <div class="small" id="ref"></div>
+    </div>
+  </section>
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+let tasks = [], task = null, data = null, sample = 0, level = 0, timer = null;
+
+async function loadTasks() {
+  const res = await fetch('/api/tasks');
+  const body = await res.json();
+  // Downloaded models first, then the rest in their original order.
+  tasks = body.tasks.slice().sort((a, b) => (b.ready - a.ready));
+  $('device').textContent = body.device === 'cuda' ? 'GPU' : 'CPU';
+  const box = $('tasks');
+  box.innerHTML = '';
+  for (const t of tasks) {
+    const b = document.createElement('button');
+    b.className = 'task';
+    b.disabled = !t.ready;
+    b.title = t.ready ? t.about : 'Not downloaded yet';
+    b.innerHTML = `<b>${t.label}${t.ready ? '' : '<span class="tag">not downloaded</span>'}</b><span>${t.about}</span>`;
+    b.onclick = () => selectTask(t.id);
+    b.dataset.id = t.id;
+    box.appendChild(b);
+  }
+  const first = tasks.find(t => t.ready);
+  if (first) selectTask(first.id);
+  else box.insertAdjacentHTML('beforeend', '<div class="error">No models downloaded yet.</div>');
+}
+
+function selectTask(id) {
+  task = id;
+  document.querySelectorAll('.task').forEach(b => b.classList.toggle('active', b.dataset.id === id));
+}
+
+function tempValue() {
+  const v = +$('temp').value;
+  return v === 100 ? null : v / 100;
+}
+$('temp').oninput = () => { const v = tempValue(); $('tempOut').textContent = v === null ? 'default' : v.toFixed(2); };
+$('samples').oninput = () => { $('samplesOut').textContent = $('samples').value; };
+$('dice').onclick = () => { $('seed').value = Math.floor(Math.random() * 100000); generate(); };
+document.addEventListener('keydown', e => {
+  if (e.key === 'Enter' && !$('go').disabled) generate();
+});
+
+async function generate() {
+  if (!task) return;
+  stop();
+  const go = $('go');
+  go.disabled = true;
+  go.innerHTML = '<span class="spin"></span>Thinking…';
+  $('meta').textContent = '';
+  try {
+    const res = await fetch('/api/generate', {
+      method: 'POST', headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({task, seed: +$('seed').value || 0, temperature: tempValue(), samples: +$('samples').value}),
+    });
+    const body = await res.json();
+    if (!res.ok) throw new Error(body.error || res.statusText);
+    data = body;
+    sample = 0;
+    renderTabs();
+    showSample(true);
+    const load = body.load_seconds ? ` · model loaded in ${body.load_seconds}s` : '';
+    $('meta').textContent = `Seed ${body.seed} · temperature ${body.temperature} · ${body.generate_seconds}s on ${body.device.toUpperCase()}${load}`;
+  } catch (err) {
+    $('story').className = 'story';
+    $('story').innerHTML = `<div class="error">${escapeHtml(err.message)}</div>`;
+    $('scrub').hidden = true;
+  } finally {
+    go.disabled = false;
+    go.textContent = 'Generate';
+  }
+}
+
+function renderTabs() {
+  const tabs = $('sampleTabs');
+  tabs.innerHTML = '';
+  tabs.hidden = data.results.length < 2;
+  data.results.forEach((_, i) => {
+    const b = document.createElement('button');
+    b.textContent = `Sample ${i + 1}`;
+    b.className = i === sample ? 'active' : '';
+    b.onclick = () => { sample = i; renderTabs(); showSample(true); };
+    tabs.appendChild(b);
+  });
+}
+
+function showSample(animate) {
+  const r = data.results[sample];
+  const board = data.sudoku;
+  $('promptPanel').hidden = !r.prompt;
+  $('promptLabel').textContent = board ? 'Puzzle' : 'Input';
+  $('prompt').textContent = r.prompt || '';
+  $('prompt').className = 'small' + (board ? ' board' : '');
+  $('refPanel').hidden = !r.reference;
+  $('ref').textContent = r.reference || '';
+  $('ref').className = 'small' + (board ? ' board' : '');
+  $('outLabel').textContent = board ? 'Solution' : 'Generated';
+
+  const ticks = $('ticks');
+  ticks.innerHTML = '';
+  r.levels.forEach((_, i) => {
+    const b = document.createElement('button');
+    b.title = `Level ${i + 1}`;
+    b.onclick = () => { stop(); setLevel(i); };
+    ticks.appendChild(b);
+  });
+  $('scrub').hidden = r.levels.length === 0;
+  if (animate && r.levels.length) play(); else setLevel(r.levels.length - 1);
+}
+
+function setLevel(i) {
+  const r = data.results[sample];
+  level = i;
+  const step = r.levels[i];
+  const last = i === r.levels.length - 1;
+  const story = $('story');
+  story.className = 'story' + (data.sudoku ? ' board' : '') + (last ? '' : ' coarse');
+  story.textContent = last ? r.output : (step ? step.text : r.output);
+  if (step) {
+    $('lvl').innerHTML = `Level <b>${step.level}</b> of ${r.levels.length} · ${step.codes} codes`;
+  }
+  [...$('ticks').children].forEach((b, j) => {
+    b.classList.toggle('on', j < i);
+    b.classList.toggle('cur', j === i);
+  });
+}
+
+function play() {
+  stop();
+  const n = data.results[sample].levels.length;
+  let i = 0;
+  setLevel(0);
+  $('play').textContent = '❚❚';
+  timer = setInterval(() => {
+    i += 1;
+    if (i >= n) { stop(); return; }
+    setLevel(i);
+  }, 420);
+}
+function stop() {
+  if (timer) clearInterval(timer);
+  timer = null;
+  $('play').textContent = '▶';
+}
+$('play').onclick = () => { if (timer) stop(); else play(); };
+$('go').onclick = generate;
+
+function escapeHtml(s) {
+  return s.replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+}
+
+loadTasks().catch(err => { $('tasks').innerHTML = `<div class="error">Could not reach the NCM server: ${escapeHtml(err.message)}</div>`; });
+</script>
+</body>
+</html>
