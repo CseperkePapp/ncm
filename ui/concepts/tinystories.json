@@ -1,0 +1,1278 @@
+{
+ "task": "tinystories",
+ "embedder": "sentence-transformers/all-MiniLM-L6-v2",
+ "stories": 512,
+ "clusters": 16,
+ "method": "k-means on MiniLM embeddings; concept codes = medoid story's coarse levels",
+ "root_code": {
+  "distinct": 441,
+  "purity": 0.551,
+  "baseline": 0.119,
+  "repeated_roots": 56
+ },
+ "concepts": [
+  {
+   "id": "concept.cat-unexpected-happened",
+   "name": "cat · unexpected · happened",
+   "keywords": [
+    "cat",
+    "unexpected",
+    "happened",
+    "wind"
+   ],
+   "share": 0.119,
+   "keep": 3,
+   "consistency": 0.83,
+   "consistency_by_keep": {
+    "1": 0.0,
+    "2": 0.67,
+    "3": 0.83,
+    "4": 1.0
+   },
+   "codes": [
+    [
+     3957
+    ],
+    [
+     602,
+     1249,
+     2736,
+     3078,
+     1891,
+     153,
+     3056,
+     1740
+    ],
+    [
+     3854,
+     2851,
+     692,
+     3666,
+     1596,
+     1386,
+     705,
+     3673,
+     1500,
+     1927,
+     1588,
+     869,
+     797,
+     2296,
+     3518,
+     1897
+    ],
+    [
+     1186,
+     3096,
+     2555,
+     1228,
+     2238,
+     2493,
+     2550,
+     1535,
+     2790,
+     2680,
+     3980,
+     1725,
+     1801,
+     589,
+     72,
+     3319,
+     197,
+     2242,
+     4074,
+     4059,
+     589,
+     2759,
+     1404,
+     3599
+    ]
+   ],
+   "example": "Once upon a time, there was a peaceful farm. On this farm, there were two friends, a cat and a dog. They liked to act. They played together every day.\nOne day, a new came to the farm. The bird had an idea. The cat saw the bird go escape. The bird said, \"Go!\" The bird flew down and started to run. The cat watched too.\nBut then, something unexpected happened. A big wind came and took all the cat away from the dog. The bird flew away. The cat and dog were sad too. They could not find their way home. The"
+  },
+  {
+   "id": "concept.lily-girl-violin",
+   "name": "lily · girl · violin",
+   "keywords": [
+    "lily",
+    "girl",
+    "violin",
+    "games"
+   ],
+   "share": 0.115,
+   "keep": 4,
+   "consistency": 1.0,
+   "consistency_by_keep": {
+    "1": 0.0,
+    "2": 0.0,
+    "3": 0.67,
+    "4": 1.0
+   },
+   "codes": [
+    [
+     2109
+    ],
+    [
+     2950,
+     4082,
+     995,
+     3979,
+     854,
+     3597,
+     3399,
+     2272
+    ],
+    [
+     2153,
+     3340,
+     3114,
+     3307,
+     497,
+     3560,
+     2484,
+     1827,
+     3291,
+     154,
+     2258,
+     2114,
+     935,
+     4050,
+     711,
+     168
+    ],
+    [
+     1186,
+     2398,
+     3071,
+     3007,
+     3272,
+     3771,
+     2608,
+     1720,
+     495,
+     1019,
+     515,
+     945,
+     2098,
+     2115,
+     1094,
+     1750,
+     3588,
+     1627,
+     1114,
+     598,
+     193,
+     1356,
+     1908,
+     3591
+    ]
+   ],
+   "example": "Once upon a time, there was a happy little girl named Lily. She lived in a small house with her mom and dad. Lily loved to play outside under the warm sun with her feet.\nOne sunny day, Lily went to the park to play. She saw a new friend, a bird sitting on a tree. Lily said, \"Hi, I am Lily. Do you want to play with me?\" The bird said, \"Yes, I am Tom.\" \nThey played together all day, laughing and having fun. But then, Lily saw something shiny on the ground. It was an apple! Lily picked it up"
+  },
+  {
+   "id": "concept.tim-boy-sam",
+   "name": "tim · boy · sam",
+   "keywords": [
+    "tim",
+    "boy",
+    "sam",
+    "sharing"
+   ],
+   "share": 0.105,
+   "keep": 2,
+   "consistency": 0.83,
+   "consistency_by_keep": {
+    "1": 0.0,
+    "2": 0.83,
+    "3": 0.83,
+    "4": 1.0
+   },
+   "codes": [
+    [
+     2711
+    ],
+    [
+     194,
+     1901,
+     1745,
+     57,
+     1476,
+     676,
+     2707,
+     761
+    ],
+    [
+     3894,
+     2045,
+     2870,
+     1338,
+     86,
+     1131,
+     3567,
+     1403,
+     1164,
+     233,
+     2628,
+     752,
+     2774,
+     3716,
+     3066,
+     2510
+    ],
+    [
+     1186,
+     2398,
+     2951,
+     3723,
+     455,
+     2921,
+     3169,
+     3169,
+     1535,
+     123,
+     3550,
+     221,
+     1235,
+     1933,
+     2205,
+     1339,
+     1318,
+     604,
+     2674,
+     3244,
+     3244,
+     1305,
+     2568,
+     1458
+    ]
+   ],
+   "example": "Once upon a time, there was a little boy named Tim. He was a bit nervous because he had never been been to a big hill before. He wanted to explore the world and see the whole world outside.\nOne day, Tim met a girl named Sue. Sue was sad because she lost her toy. Tim wanted to help Sue. He said, \"Don't worry, I will find your ball.\" They walked and walked together, far away from their little home.\nAt the top of the hill, they saw a beautiful view. It was fun that Sue was happy. Tim was happy too. He said, \""
+  },
+  {
+   "id": "concept.bird-river-sarah",
+   "name": "bird · river · sarah",
+   "keywords": [
+    "bird",
+    "river",
+    "sarah",
+    "two"
+   ],
+   "share": 0.098,
+   "keep": 3,
+   "consistency": 0.83,
+   "consistency_by_keep": {
+    "1": 0.17,
+    "2": 0.67,
+    "3": 0.83,
+    "4": 1.0
+   },
+   "codes": [
+    [
+     713
+    ],
+    [
+     213,
+     1368,
+     1947,
+     2972,
+     1017,
+     2616,
+     2717,
+     2954
+    ],
+    [
+     3894,
+     2160,
+     205,
+     3111,
+     2716,
+     1690,
+     355,
+     2992,
+     2992,
+     1745,
+     1128,
+     1148,
+     557,
+     2391,
+     3289,
+     1277
+    ],
+    [
+     1186,
+     2398,
+     2797,
+     654,
+     1720,
+     1137,
+     3006,
+     58,
+     1427,
+     2833,
+     2833,
+     3494,
+     671,
+     1957,
+     2636,
+     2098,
+     3576,
+     1099,
+     519,
+     1427,
+     1843,
+     671,
+     3407,
+     3301
+    ]
+   ],
+   "example": "Once upon a time, there was a little boy named Tom. Tom was a lucky who loved to climb. One sunny day, Tom went to the park. He saw a big tree and wanted climb it.\nTom started to climb. He climbed up, up, up until he was in the top, a small bird flew down and sat on a branch. The bird looked at Tom and said, \"Hi, Tom! You are so lucky!\"\nThe bird touched Tom's shoulder and the bird felt happy. Tom was happy. He thanked the bird as bird flew away. Tom and the bird became good friends."
+  },
+  {
+   "id": "concept.tim-boy-sam-2",
+   "name": "tim · boy · sam · 2",
+   "keywords": [
+    "tim",
+    "boy",
+    "sam",
+    "next"
+   ],
+   "share": 0.094,
+   "keep": 4,
+   "consistency": 0.83,
+   "consistency_by_keep": {
+    "1": 0.0,
+    "2": 0.67,
+    "3": 0.67,
+    "4": 0.83
+   },
+   "codes": [
+    [
+     947
+    ],
+    [
+     2824,
+     1872,
+     802,
+     2013,
+     3733,
+     771,
+     517,
+     184
+    ],
+    [
+     3894,
+     2625,
+     1849,
+     1132,
+     3689,
+     951,
+     3240,
+     3111,
+     93,
+     3869,
+     3772,
+     3062,
+     3118,
+     1227,
+     1272,
+     2823
+    ],
+    [
+     1186,
+     2398,
+     1818,
+     1779,
+     4007,
+     2341,
+     799,
+     3779,
+     3773,
+     3549,
+     1527,
+     1137,
+     1475,
+     385,
+     2374,
+     1266,
+     1527,
+     3399,
+     3414,
+     1451,
+     2168,
+     3295,
+     552,
+     1768
+    ]
+   ],
+   "example": "Once upon a time, there was a little boy named Tim. Tim had a big tooth that he loved very much. Every day, he would for walks in the park with his dad. He took the tooth with him everywhere he went.\nOne day, Tim found a broken toy car in the park. He wanted to help fix it, so he asked his dad to help him. Tim's dad put something in the broken car and waited. They knew they would fix it soon and needed to be patient. Tim waited and waited.\nAfter a few days, the toy car felt better. It said, \"Thank you,"
+  },
+  {
+   "id": "concept.spot-dog-run",
+   "name": "spot · dog · run",
+   "keywords": [
+    "spot",
+    "dog",
+    "run",
+    "cat"
+   ],
+   "share": 0.088,
+   "keep": 2,
+   "consistency": 1.0,
+   "consistency_by_keep": {
+    "1": 0.0,
+    "2": 1.0,
+    "3": 1.0,
+    "4": 1.0
+   },
+   "codes": [
+    [
+     686
+    ],
+    [
+     422,
+     2300,
+     292,
+     872,
+     708,
+     737,
+     3432,
+     2365
+    ],
+    [
+     738,
+     2057,
+     638,
+     1823,
+     3521,
+     2683,
+     1184,
+     1242,
+     1745,
+     2668,
+     2860,
+     1931,
+     3777,
+     1277,
+     3795,
+     3795
+    ],
+    [
+     1186,
+     617,
+     3176,
+     163,
+     3203,
+     3056,
+     1578,
+     2033,
+     1113,
+     2792,
+     1326,
+     758,
+     989,
+     3408,
+     1627,
+     52,
+     269,
+     2013,
+     2793,
+     3031,
+     817,
+     2936,
+     2550,
+     884
+    ]
+   ],
+   "example": "Once upon a time, in a small town, there lived a polite little dog named Spot. Spot loved to run around and play with everyone. One day, Spot saw a big black cat in his yard.\nSpot went up to the cat and said,, \"Hello, black cat! Why are you sad?\" The cat looked at Spot and said, \"I am sad because I have friends to play with.\" Spot wanted to help the cat, so he said, \"Okay, we can be friends and help others!\"\nSo Spot and the cat became friends. They played together every day. Spot would admire the cat every"
+  },
+  {
+   "id": "concept.girl-mia-climbed",
+   "name": "girl · mia · climbed",
+   "keywords": [
+    "girl",
+    "mia",
+    "climbed",
+    "smiled"
+   ],
+   "share": 0.08,
+   "keep": 4,
+   "consistency": 0.83,
+   "consistency_by_keep": {
+    "1": 0.0,
+    "2": 0.5,
+    "3": 0.5,
+    "4": 0.83
+   },
+   "codes": [
+    [
+     2193
+    ],
+    [
+     2950,
+     326,
+     3351,
+     2503,
+     1995,
+     415,
+     3498,
+     2118
+    ],
+    [
+     2153,
+     2030,
+     1132,
+     2577,
+     3872,
+     1306,
+     1690,
+     1991,
+     319,
+     2002,
+     2596,
+     1717,
+     47,
+     1430,
+     1894,
+     475
+    ],
+    [
+     1186,
+     2398,
+     3422,
+     85,
+     2876,
+     1421,
+     2033,
+     1020,
+     482,
+     1775,
+     193,
+     1004,
+     2454,
+     609,
+     3399,
+     2036,
+     1625,
+     2852,
+     1768,
+     4052,
+     1932,
+     187,
+     3588,
+     2809
+    ]
+   ],
+   "example": "Once upon a time, there was a little girl named Lucy. She loved to smile and play with dough. One day, Lucy found a big ball near her yard. She was so happy and wanted to play with it.\nLucy threw the ball and started to roll. But then her mom saw her and said, \"Oh no, Lucy! Did you feel guilty?\" Lucy knew it was wrong to ask her mom told what to do.\nLucy ran to her mom and said, \"Mom, you broke my ball and ball. Can you forgive me?\" Her mom smiled and said, \"Yes, Lucy. You should help"
+  },
+  {
+   "id": "concept.lucy-girl-sit",
+   "name": "lucy · girl · sit",
+   "keywords": [
+    "lucy",
+    "girl",
+    "sit",
+    "old"
+   ],
+   "share": 0.076,
+   "keep": 4,
+   "consistency": 1.0,
+   "consistency_by_keep": {
+    "1": 0.0,
+    "2": 0.17,
+    "3": 0.17,
+    "4": 1.0
+   },
+   "codes": [
+    [
+     3961
+    ],
+    [
+     1507,
+     2498,
+     1619,
+     1703,
+     2099,
+     2930,
+     3557,
+     2783
+    ],
+    [
+     2153,
+     2030,
+     1132,
+     4054,
+     3350,
+     3809,
+     2671,
+     1439,
+     2160,
+     3055,
+     2454,
+     3538,
+     2181,
+     2394,
+     2463,
+     745
+    ],
+    [
+     1186,
+     2398,
+     3422,
+     1839,
+     1107,
+     1578,
+     2033,
+     1833,
+     426,
+     236,
+     1141,
+     309,
+     251,
+     79,
+     79,
+     322,
+     1925,
+     719,
+     426,
+     3560,
+     1416,
+     1834,
+     2076,
+     1189
+    ]
+   ],
+   "example": "Once upon a time, there was a little girl named Lucy. She loved to sing and play with her toys. One day, Lucy saw a big door in her yard. She opened the door and had a dog. The dog was fierce and had legs.\nLucy thought the was scared, but she wanted to be friends with the fierce fierce dog. So, she took a little toy and walked back to the house. She put the toy on the ground near the door. The dog ran fast to get the toy.\nAs the dog played, a big wind came and blew all the toys away. Lucy was sad and cried"
+  },
+  {
+   "id": "concept.ben-sara-twins",
+   "name": "ben · sara · twins",
+   "keywords": [
+    "ben",
+    "sara",
+    "twins",
+    "lily"
+   ],
+   "share": 0.061,
+   "keep": 3,
+   "consistency": 1.0,
+   "consistency_by_keep": {
+    "1": 0.0,
+    "2": 0.67,
+    "3": 1.0,
+    "4": 1.0
+   },
+   "codes": [
+    [
+     478
+    ],
+    [
+     2450,
+     3045,
+     2805,
+     3237,
+     2518,
+     2547,
+     3252,
+     3885
+    ],
+    [
+     3141,
+     3718,
+     492,
+     2893,
+     543,
+     2714,
+     2417,
+     2831,
+     2831,
+     1047,
+     2474,
+     4045,
+     2343,
+     1642,
+     2508,
+     1301
+    ],
+    [
+     1905,
+     2487,
+     2063,
+     3056,
+     3006,
+     1780,
+     171,
+     3702,
+     2914,
+     901,
+     540,
+     145,
+     540,
+     540,
+     2493,
+     2107,
+     2914,
+     1666,
+     1174,
+     573,
+     1201,
+     220,
+     1508,
+     145
+    ]
+   ],
+   "example": "Lily and Ben were best friends. They liked to play in the park and share. One day, they saw a big box of tape in the park. They wanted to open it and see what was inside.\n\"Let's open it and see together,\" Ben said.\n\"No, that will be fun,\" Lily said.\nBut Ben was not mean. He liked to see the colors and see the pictures.\n\"Let me see,\" Ben said Lily. He opened the box and pulled it tight. Inside, there was a puzzle of many colors. They were very happy.\n\"Wow!\" said Lily"
+  },
+  {
+   "id": "concept.rabbit-bunny-forest",
+   "name": "rabbit · bunny · forest",
+   "keywords": [
+    "rabbit",
+    "bunny",
+    "forest",
+    "hopped"
+   ],
+   "share": 0.059,
+   "keep": 2,
+   "consistency": 1.0,
+   "consistency_by_keep": {
+    "1": 0.17,
+    "2": 1.0,
+    "3": 0.83,
+    "4": 1.0
+   },
+   "codes": [
+    [
+     2413
+    ],
+    [
+     2637,
+     2137,
+     2415,
+     3793,
+     2577,
+     1125,
+     1266,
+     3408
+    ],
+    [
+     3854,
+     2330,
+     3261,
+     336,
+     1022,
+     3596,
+     2107,
+     647,
+     3142,
+     3703,
+     676,
+     676,
+     2278,
+     564,
+     145,
+     2483
+    ],
+    [
+     1186,
+     3225,
+     4001,
+     2546,
+     1577,
+     1107,
+     74,
+     232,
+     895,
+     514,
+     402,
+     448,
+     232,
+     3184,
+     232,
+     448,
+     2007,
+     2007,
+     3191,
+     1213,
+     408,
+     150,
+     2512,
+     327
+    ]
+   ],
+   "example": "Once upon a time, there was a big bear. He lived in a dark cave. The bear liked to play with his friends. One day, while playing, he saw a rabbit. The rabbit was fast like the bear.\nThe had an idea. He would try make a ball. The bear would hide the ball for the rabbit to find it. When the rabbit ran fast to catch the bear. The bear rolled and rolled. The It rolled and rolled until it did not stop. The bear was very tired.\nThe fast rabbit saw the bear and laughed. They played and played with the bear all his friends. They"
+  },
+  {
+   "id": "concept.tim-ball-boy",
+   "name": "tim · ball · boy",
+   "keywords": [
+    "tim",
+    "ball",
+    "boy",
+    "sue"
+   ],
+   "share": 0.053,
+   "keep": 4,
+   "consistency": 0.83,
+   "consistency_by_keep": {
+    "1": 0.0,
+    "2": 0.0,
+    "3": 0.67,
+    "4": 0.83
+   },
+   "codes": [
+    [
+     999
+    ],
+    [
+     194,
+     692,
+     1895,
+     2896,
+     1696,
+     378,
+     1495,
+     1038
+    ],
+    [
+     3894,
+     2045,
+     336,
+     45,
+     3689,
+     604,
+     1991,
+     735,
+     2172,
+     2379,
+     1401,
+     279,
+     1248,
+     558,
+     1078,
+     1170
+    ],
+    [
+     1186,
+     2398,
+     2951,
+     362,
+     2876,
+     1357,
+     3779,
+     3075,
+     141,
+     3541,
+     3507,
+     3975,
+     1209,
+     614,
+     1235,
+     1933,
+     3442,
+     484,
+     1339,
+     583,
+     3496,
+     1471,
+     2647,
+     2517
+    ]
+   ],
+   "example": "Once upon a time, there was a little boy named Tim. He loved to play with his football. One day, Tim went to the park with his mom. He took his football and wanted to play with him. Tim was very happy.\nTim saw a girl named Sue. Sue was sad. She asked her ball, \"Please help me find my toy ball.\" Tim wanted to help her. He said, \"Don't be sad, Sue. I will help you find your ball.\" Tim looked the park.\nTim found the ball and gave it to the girl. The girl was happy and said, \"Thank you"
+  },
+  {
+   "id": "concept.tom-slide-round",
+   "name": "tom · slide · round",
+   "keywords": [
+    "tom",
+    "slide",
+    "round",
+    "lily"
+   ],
+   "share": 0.021,
+   "keep": 3,
+   "consistency": 0.83,
+   "consistency_by_keep": {
+    "1": 0.17,
+    "2": 0.5,
+    "3": 0.83,
+    "4": 1.0
+   },
+   "codes": [
+    [
+     716
+    ],
+    [
+     2450,
+     2844,
+     2011,
+     3523,
+     2890,
+     393,
+     2914,
+     1505
+    ],
+    [
+     3346,
+     293,
+     4054,
+     4054,
+     2474,
+     2400,
+     46,
+     3908,
+     948,
+     3686,
+     1609,
+     2400,
+     598,
+     3446,
+     988,
+     1264
+    ],
+    [
+     1905,
+     4045,
+     2706,
+     3393,
+     1779,
+     1112,
+     2962,
+     2107,
+     145,
+     1427,
+     1135,
+     860,
+     1509,
+     816,
+     1114,
+     4024,
+     2914,
+     2963,
+     2523,
+     2523,
+     1347,
+     1120,
+     3220,
+     248
+    ]
+   ],
+   "example": "Lily and Tom were twins who liked to play in the living room. They had a big toy that could spin fast. One day, they saw a melon on the table and wanted to try it on.\n\"Look, melon!\" Lily said. They took a big melon and put it on their heads. The spun it round and round. It was sweet and yummy.\nBut then they heard a voice behind them.\n\"Stop!\" it said, a loud noise. They turned around and saw their brother coming in the living room. Lily and Tom were scared and ran away. They did not know that the melon"
+  },
+  {
+   "id": "concept.kitchen-explore-round",
+   "name": "kitchen · explore · round",
+   "keywords": [
+    "kitchen",
+    "explore",
+    "round",
+    "excited"
+   ],
+   "share": 0.014,
+   "keep": 2,
+   "consistency": 0.67,
+   "consistency_by_keep": {
+    "1": 0.0,
+    "2": 0.67,
+    "3": 0.67,
+    "4": 0.67
+   },
+   "codes": [
+    [
+     313
+    ],
+    [
+     2950,
+     3789,
+     1023,
+     512,
+     124,
+     1444,
+     3925,
+     2731
+    ],
+    [
+     1333,
+     3340,
+     3309,
+     2171,
+     3529,
+     2445,
+     1073,
+     3835,
+     4015,
+     2517,
+     2399,
+     944,
+     491,
+     2494,
+     3686,
+     2120
+    ],
+    [
+     1186,
+     3708,
+     3071,
+     2726,
+     1487,
+     1827,
+     2459,
+     3182,
+     4020,
+     3912,
+     3848,
+     3993,
+     1507,
+     2241,
+     1587,
+     1140,
+     30,
+     2294,
+     1579,
+     3628,
+     2800,
+     1764,
+     1951,
+     2517
+    ]
+   ],
+   "example": "Once upon a time, there was a little girl called Lucy. She was only three years old and loved to explore. One day she noticed something strange. Her mommy was in the kitchen. She was cooking and Lucy asked, \"Mommy, what's in there? Is there's something dangerous?\" Her mommy replied, \"It's a sauce. It hurt you. It can hurt you.\" Lucy was so excited. She ran to the kitchen, grabbed a jar of sauce and she started to bite it. Her Mommy said, \"Yummy, Lucy! It's not so yummy and sweet.\" Lucy smiled and said, \"Thank you"
+  },
+  {
+   "id": "concept.mia-man-tom",
+   "name": "mia · man · tom",
+   "keywords": [
+    "mia",
+    "man",
+    "tom",
+    "run"
+   ],
+   "share": 0.008,
+   "keep": 4,
+   "consistency": 0.67,
+   "consistency_by_keep": {
+    "1": 0.0,
+    "2": 0.0,
+    "3": 0.17,
+    "4": 0.67
+   },
+   "codes": [
+    [
+     3818
+    ],
+    [
+     2450,
+     3186,
+     3176,
+     637,
+     78,
+     2199,
+     3078,
+     1523
+    ],
+    [
+     3346,
+     4019,
+     2019,
+     2413,
+     3576,
+     4010,
+     780,
+     1301,
+     3654,
+     3493,
+     707,
+     798,
+     2233,
+     465,
+     2842,
+     1034
+    ],
+    [
+     258,
+     4045,
+     3982,
+     2534,
+     1112,
+     1022,
+     3659,
+     3659,
+     2404,
+     901,
+     2914,
+     1097,
+     2414,
+     2173,
+     312,
+     3795,
+     3337,
+     3388,
+     1299,
+     1891,
+     996,
+     1125,
+     3152,
+     2604
+    ]
+   ],
+   "example": "Tom and Mia are twins. They like to play in the park with their ball and their ball. One day, they see a big truck with a green slide. Tom and Mia want to go on the slide.\n\"Let's go together!\" Tom says.\n\"OK!\" Mia says. They ask the man if they can go with them.\nThe man smiles and gives them a big bag of oats. He can do some yoga at the park. He takes Anna and Mia take some bag of oats. They think it is. They want to go on the slide, but they are scared. They do not"
+  },
+  {
+   "id": "concept.tom-ball-play",
+   "name": "tom · ball · play",
+   "keywords": [
+    "tom",
+    "ball",
+    "play"
+   ],
+   "share": 0.008,
+   "keep": 4,
+   "consistency": 0.83,
+   "consistency_by_keep": {
+    "1": 0.0,
+    "2": 0.0,
+    "3": 0.17,
+    "4": 0.83
+   },
+   "codes": [
+    [
+     899
+    ],
+    [
+     1000,
+     3024,
+     2024,
+     1618,
+     2555,
+     2990,
+     1567,
+     1494
+    ],
+    [
+     221,
+     3910,
+     924,
+     1343,
+     1671,
+     757,
+     1717,
+     1695,
+     648,
+     1594,
+     53,
+     705,
+     4064,
+     1120,
+     1264,
+     3563
+    ],
+    [
+     3715,
+     1722,
+     1791,
+     2477,
+     1189,
+     1020,
+     2577,
+     2231,
+     3706,
+     3047,
+     1666,
+     1666,
+     1518,
+     2785,
+     3242,
+     2787,
+     502,
+     1962,
+     518,
+     526,
+     1838,
+     3365,
+     2798,
+     1076
+    ]
+   ],
+   "example": "One day, a little girl named Lucy went for a walk. She saw a big tree with a zip on it. Lucy was very excited and wanted to the game. She wanted to play catch and was so excited.\nLucy's friend Tom saw her. Tom said, \"Give me me your ball, Lucy!\" But Lucy did not want to share, but she was scared. She did not to play the game. \"I have an idea, Tom!\" she said Tom thought it was a good idea.\nLater, they played Lucy's game that was so fast that it danced around the room. Lucy and Tom were surprised"
+  },
+  {
+   "id": "concept.squash-moved-pushed",
+   "name": "squash · moved · pushed",
+   "keywords": [
+    "squash",
+    "moved",
+    "pushed",
+    "people"
+   ],
+   "share": 0.002,
+   "keep": 4,
+   "consistency": 1.0,
+   "consistency_by_keep": {
+    "1": 0.0,
+    "2": 0.0,
+    "3": 0.5,
+    "4": 1.0
+   },
+   "codes": [
+    [
+     2768
+    ],
+    [
+     602,
+     1939,
+     4032,
+     934,
+     1441,
+     1965,
+     271,
+     3029
+    ],
+    [
+     3854,
+     2200,
+     3444,
+     3036,
+     2022,
+     221,
+     2249,
+     3388,
+     2878,
+     3243,
+     2353,
+     3253,
+     387,
+     102,
+     2900,
+     546
+    ],
+    [
+     1186,
+     3225,
+     1063,
+     1552,
+     1619,
+     1685,
+     844,
+     2489,
+     2589,
+     3785,
+     2600,
+     1673,
+     248,
+     2489,
+     204,
+     2898,
+     814,
+     1025,
+     602,
+     3222,
+     350,
+     1215,
+     816,
+     3178
+    ]
+   ],
+   "example": "Once upon a time, there was a big, pretty garden. In the garden, there was a small squash. The squash was very tall and strong. Many people would come on it every day.\nOne day, a little boy came into the garden. The boy saw the squash. He wanted to see it did not know. The boy saw the squash and started to move. But it started to move! It was very hard to move The little boy pushed and pushed squash, but it did not move.\nThen, something unexpected unexpected happened. The squash moved! It was not squash. It was a small, green bug"
+  }
+ ]
+}

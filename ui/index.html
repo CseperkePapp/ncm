@@ -126,6 +126,21 @@
   button.pill:hover { border-color: var(--accent); color: var(--accent); }
   .pill.lock { background: var(--ink); color: var(--card); border-color: var(--ink); }
   .ticks button.locked { box-shadow: inset 0 -4px 0 var(--ink); }
+  select {
+    width: 100%; font: inherit; padding: 8px 10px; border-radius: 8px;
+    border: 1px solid var(--line); background: var(--card); color: inherit;
+  }
+  .atlas { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 10px; }
+  .concept {
+    text-align: left; border: 1px solid var(--line); background: var(--paper); border-radius: 10px;
+    padding: 10px 12px; cursor: pointer; font: inherit; color: inherit;
+  }
+  .concept:hover { border-color: var(--accent); }
+  .concept.active { border-color: var(--accent); background: var(--accent-soft); }
+  .concept b { display: block; font-size: 13.5px; }
+  .concept .bar { height: 4px; border-radius: 2px; background: var(--line); margin: 7px 0 5px; overflow: hidden; }
+  .concept .bar i { display: block; height: 100%; background: var(--accent); }
+  .concept span { font-size: 11.5px; color: var(--muted); }
   .error { color: #a3261b; background: #fbe9e6; border-radius: 8px; padding: 10px 12px; font-size: 13.5px; }
   .spin { display: inline-block; width: 14px; height: 14px; border: 2px solid currentColor;
           border-right-color: transparent; border-radius: 50%; animation: s .8s linear infinite;
@@ -165,8 +180,13 @@
         <button class="ghost" id="rootDice" title="Random root code">🎲</button>
       </div>
     </div>
+    <div class="field" id="conceptField" hidden>
+      <label for="concept">Concept (semantic token) <output id="conceptOut"></output></label>
+      <select id="concept"><option value="">— none —</option></select>
+      <div class="note" id="conceptNote"></div>
+    </div>
     <div class="field">
-      <label for="keep">Keep levels from current result <output id="keepOut">off</output></label>
+      <label for="keep"><span id="keepLabel">Keep levels from current result</span> <output id="keepOut">off</output></label>
       <input type="range" id="keep" min="0" max="11" value="0" disabled>
       <div class="note" id="keepNote">Generate once, then keep its coarse levels and re-roll only the finer ones.</div>
     </div>
@@ -203,6 +223,15 @@
       <h2>Reference (what a human wrote)</h2>
       <div class="small" id="ref"></div>
     </div>
+
+    <div class="panel" id="atlasPanel" hidden>
+      <div class="outhead">
+        <h2>Concept atlas</h2>
+        <div class="chips" id="atlasStats"></div>
+      </div>
+      <div class="note" id="atlasNote" style="margin-bottom:14px"></div>
+      <div class="atlas" id="atlas"></div>
+    </div>
   </section>
 </main>
 
@@ -234,17 +263,76 @@ async function loadTasks() {
 }
 
 function selectTask(id) {
-  if (task !== id) { data = null; updateKeep(); }
+  const changed = task !== id;
   task = id;
+  if (changed) { data = null; concept = null; atlas = null; updateKeep(); loadAtlas(id); }
   document.querySelectorAll('.task').forEach(b => b.classList.toggle('active', b.dataset.id === id));
 }
 
-// Levels to keep from the current result (VT values carried into the next run).
+// ---- Concept atlas: named concepts (semantic tokens) pointing at coarse codes ----
+let atlas = null, concept = null;
+
+async function loadAtlas(id) {
+  const body = await (await fetch('/api/concepts/' + id)).json();
+  if (task !== id) return;
+  atlas = body.concepts && body.concepts.length ? body : null;
+  $('conceptField').hidden = $('atlasPanel').hidden = !atlas;
+  if (!atlas) return;
+  const select = $('concept');
+  select.innerHTML = '<option value="">— none —</option>' + atlas.concepts.map((c, i) =>
+    `<option value="${i}">${escapeHtml(c.name)}</option>`).join('');
+  const rc = atlas.root_code;
+  $('atlasStats').innerHTML =
+    `<span class="pill">${atlas.stories} stories</span><span class="pill">${atlas.concepts.length} concepts</span>`;
+  $('atlasNote').textContent =
+    `Stories clustered by meaning, each concept named by its most distinctive words. ` +
+    `A concept stores the coarse codes of its most typical story; "keep" is how many levels it needs ` +
+    `so that re-generations land back in the same concept. ` +
+    `The level-1 root code alone predicts the concept ${Math.round(rc.purity * 100)}% of the time ` +
+    `(chance ≈ ${Math.round(rc.baseline * 100)}%, ${rc.repeated_roots} repeated roots).`;
+  const grid = $('atlas');
+  grid.innerHTML = '';
+  atlas.concepts.forEach((c, i) => {
+    const b = document.createElement('button');
+    b.className = 'concept';
+    b.dataset.i = i;
+    b.title = c.example;
+    const pct = Math.round(c.share * 100);
+    b.innerHTML = `<b>${escapeHtml(c.name)}</b><div class="bar"><i style="width:${Math.min(100, pct * 4)}%"></i></div>` +
+      `<span>${pct}% of stories · keep ${c.keep} · ${Math.round(c.consistency * 100)}% consistent</span>`;
+    b.onclick = () => { setConcept(i); generate(); };
+    grid.appendChild(b);
+  });
+}
+
+function setConcept(i) {
+  concept = i === '' || i === null ? null : atlas.concepts[+i];
+  $('concept').value = concept ? String(atlas.concepts.indexOf(concept)) : '';
+  if (concept) $('keep').value = concept.keep;
+  document.querySelectorAll('.concept').forEach(b =>
+    b.classList.toggle('active', concept && +b.dataset.i === atlas.concepts.indexOf(concept)));
+  $('conceptOut').textContent = concept ? concept.keywords.join(', ') : '';
+  $('conceptNote').textContent = concept
+    ? `Consistency by levels kept: ` + Object.entries(concept.consistency_by_keep)
+        .map(([k, v]) => `${k} → ${Math.round(v * 100)}%`).join(' · ')
+    : 'Pick a named concept to use its codes as the starting values.';
+  updateKeep();
+}
+$('concept').onchange = e => setConcept(e.target.value);
+
+// Codes the "keep" slider draws from: the chosen concept, else the current result.
+function sourceCodes() {
+  if (concept) return concept.codes;
+  return data && data.results[sample] && data.results[sample].codes;
+}
+
+// Levels to keep (VT values carried into the next run).
 function updateKeep() {
   const keep = $('keep');
-  const codes = data && data.results[sample] && data.results[sample].codes;
+  const codes = sourceCodes();
+  $('keepLabel').textContent = concept ? 'Keep levels from concept' : 'Keep levels from current result';
   keep.disabled = !codes;
-  if (codes) keep.max = codes.length - 1;
+  if (codes) keep.max = concept ? codes.length : codes.length - 1;
   if (+keep.value > +keep.max) keep.value = keep.max;
   const n = codes ? +keep.value : 0;
   if (!n) {
@@ -279,8 +367,9 @@ async function generate() {
   go.innerHTML = '<span class="spin"></span>Thinking…';
   $('meta').textContent = '';
   const keep = $('keep').disabled ? 0 : +$('keep').value;
-  const locked = keep ? data.results[sample].codes.slice(0, keep) : null;
+  const locked = keep ? sourceCodes().slice(0, keep) : null;
   const root = !keep && $('root').value !== '' ? +$('root').value : null;
+  const usedConcept = keep && concept ? concept : null;
   try {
     const res = await fetch('/api/generate', {
       method: 'POST', headers: {'Content-Type': 'application/json'},
@@ -290,6 +379,7 @@ async function generate() {
     const body = await res.json();
     if (!res.ok) throw new Error(body.error || res.statusText);
     data = body;
+    data.concept = usedConcept;
     sample = 0;
     renderTabs();
     showSample(true);
@@ -334,6 +424,10 @@ function showSample(animate) {
   // Chips: the root value, the output hash, and which levels were kept.
   const chips = $('chips');
   chips.innerHTML = '';
+  if (data.concept) {
+    chips.insertAdjacentHTML('beforeend',
+      `<span class="pill lock" title="Starting values taken from this named concept">◆ ${escapeHtml(data.concept.name)}</span>`);
+  }
   if (data.locked_levels) {
     const n = data.locked_levels;
     chips.insertAdjacentHTML('beforeend',
@@ -344,7 +438,7 @@ function showSample(animate) {
     b.className = 'pill';
     b.title = 'Use this root code for the next run';
     b.innerHTML = `root <b>#${r.root}</b>`;
-    b.onclick = () => { $('keep').value = 0; updateKeep(); $('root').value = r.root; };
+    b.onclick = () => { if (concept) setConcept(null); $('keep').value = 0; updateKeep(); $('root').value = r.root; };
     chips.appendChild(b);
   }
   chips.insertAdjacentHTML('beforeend',

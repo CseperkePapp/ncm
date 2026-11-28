@@ -29,6 +29,7 @@ from utils.sample_generation import generate_samples, load_generation_config, lo
 
 CONFIG_DIR = ROOT / 'configs' / 'generation'
 PAGE = Path(__file__).with_name('index.html')
+CONCEPT_DIR = Path(__file__).with_name('concepts')  # written by experiments/concept_atlas.py
 
 TASK_INFO = {
     'tinystories': ('TinyStories', 'Short children\'s stories, written from nothing.'),
@@ -184,6 +185,13 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         if self.path in ('/', '/index.html'):
             self._send(200, PAGE.read_bytes(), 'text/html; charset=utf-8')
+        elif self.path.startswith('/api/concepts/'):
+            name = self.path.rsplit('/', 1)[-1]
+            atlas = CONCEPT_DIR / f'{name}.json'
+            if name.replace('-', '').isalnum() and atlas.is_file():
+                self._send(200, atlas.read_bytes())
+            else:
+                self._send(200, dict(concepts=[]))
         elif self.path == '/api/tasks':
             self._send(200, dict(tasks=available_tasks(),
                                  device='cuda' if torch.cuda.is_available() else 'cpu'))
@@ -226,7 +234,15 @@ def main():
     parser.add_argument('--port', type=int, default=7860)
     parser.add_argument('--no-browser', action='store_true', help='do not open a browser tab')
     args = parser.parse_args()
-    server = ThreadingHTTPServer(('127.0.0.1', args.port), Handler)
+    # On Windows, SO_REUSEADDR lets a second server bind a port that is already in
+    # use, so an old copy would keep answering. Refuse instead.
+    ThreadingHTTPServer.allow_reuse_address = False
+    try:
+        server = ThreadingHTTPServer(('127.0.0.1', args.port), Handler)
+    except OSError:
+        print(f'Port {args.port} is already in use. Is NCM already running in another window?\n'
+              f'Close that window first, or start this one with --port {args.port + 1}.', flush=True)
+        sys.exit(1)
     url = f'http://127.0.0.1:{args.port}'
     print(f'NCM UI running at {url}  (close this window or press Ctrl+C to stop)', flush=True)
     if not args.no_browser:
