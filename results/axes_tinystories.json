@@ -1,0 +1,393 @@
+{
+ "model": "tinystories",
+ "template": "Once upon a time, there was a little {character} named Max. Max lived {setting}. Every day Max felt very {mood}, and {mood_line}",
+ "keep": 4,
+ "samples": 8,
+ "where": {
+  "character": {
+   "pairs": 18,
+   "changed_by_level": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.03,
+    0.04
+   ],
+   "changed_positions_level2": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "changed_positions_level3": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "setting": {
+   "pairs": 18,
+   "changed_by_level": [
+    1.0,
+    0.12,
+    0.12,
+    0.18,
+    0.19,
+    0.17
+   ],
+   "changed_positions_level2": [
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "changed_positions_level3": [
+    0.0,
+    0.0,
+    1.0,
+    0.33,
+    0.33,
+    0.33,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "mood": {
+   "pairs": 9,
+   "changed_by_level": [
+    0.33,
+    0.21,
+    0.17,
+    0.12,
+    0.11,
+    0.15
+   ],
+   "changed_positions_level2": [
+    0.0,
+    0.67,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "changed_positions_level3": [
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    1.0,
+    0.67,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ]
+  }
+ },
+ "conditions": {
+  "base (dog, forest, happy)": {
+   "intended": {
+    "character": "dog",
+    "setting": "forest",
+    "mood": "happy"
+   },
+   "score": {
+    "character": {
+     "value": "dog",
+     "hit": 0.62,
+     "others": {
+      "cat": 0.5,
+      "bird": 0.38
+     }
+    },
+    "setting": {
+     "value": "forest",
+     "hit": 0.38,
+     "others": {
+      "city": 0.0,
+      "beach": 0.0
+     }
+    },
+    "mood": {
+     "value": "happy",
+     "hit": 1.0,
+     "others": {
+      "sad": 0.5
+     }
+    }
+   },
+   "example": "Once upon a time, there was a dog named Max. Max lived in a big, green park. Max was very happy dog. He liked to run and play with his friends all day long.\nOne day, Max heard a loud noise. It was a big cat. The cat saw Max and tried to hide behind the tree. The cat did not look at Max. The cat felt sad and did not want to play with Max.Max's friends saw him and asked, \"What is wrong, Max?\" Max said, \"The not does not like the loud noise. I want to play.\" Max's's friends told"
+  },
+  "target encoded directly": {
+   "intended": {
+    "character": "cat",
+    "setting": "beach",
+    "mood": "sad"
+   },
+   "score": {
+    "character": {
+     "value": "cat",
+     "hit": 0.0,
+     "others": {
+      "dog": 0.88,
+      "bird": 0.0
+     }
+    },
+    "setting": {
+     "value": "beach",
+     "hit": 1.0,
+     "others": {
+      "forest": 0.0,
+      "city": 0.0
+     }
+    },
+    "mood": {
+     "value": "sad",
+     "hit": 1.0,
+     "others": {
+      "happy": 0.5
+     }
+    }
+   },
+   "example": "Once upon a time, there was a little dog named Max. Max lived by the ocean by the sea. Every day, he felt miserable and he so sad because he was all alone and alone.\nOne day, Max decided to go a walk along the ocean. He walked until he came across a beach and he saw people playing. One of them was shivering. Max said to himself, “Hey, I want to play with you one!”\nThe other dog laughed asked, “Why are you weeping Welcome to the ocean?” “Because no one would look there. I hope he wanted to play like.\" So the other said"
+  },
+  "base + character delta": {
+   "intended": {
+    "character": "cat",
+    "setting": "forest",
+    "mood": "happy"
+   },
+   "score": {
+    "character": {
+     "value": "cat",
+     "hit": 0.0,
+     "others": {
+      "dog": 0.5,
+      "bird": 0.25
+     }
+    },
+    "setting": {
+     "value": "forest",
+     "hit": 0.5,
+     "others": {
+      "city": 0.0,
+      "beach": 0.0
+     }
+    },
+    "mood": {
+     "value": "happy",
+     "hit": 1.0,
+     "others": {
+      "sad": 0.25
+     }
+    }
+   },
+   "example": "Once upon a time, there was a dog named Max. Max lived in a big, green park. Max was very happy dog. He liked to play with his friends all day.\nOne day, Max heard a bark. It was a loud noise. All the dogs were in shock. They tried jump and stand in the tree. They thought Max was not shivering. Max asked him him, \"Why do you want to play, Max?\"\nMax's friends laughed asked, \"Why are you shivering?\" Max said, \"I do do not look like you. I just want to play in silence.\" Max's other friends"
+  },
+  "base + setting delta": {
+   "intended": {
+    "character": "dog",
+    "setting": "beach",
+    "mood": "happy"
+   },
+   "score": {
+    "character": {
+     "value": "dog",
+     "hit": 0.88,
+     "others": {
+      "cat": 0.12,
+      "bird": 0.25
+     }
+    },
+    "setting": {
+     "value": "beach",
+     "hit": 1.0,
+     "others": {
+      "forest": 0.0,
+      "city": 0.0
+     }
+    },
+    "mood": {
+     "value": "happy",
+     "hit": 1.0,
+     "others": {
+      "sad": 0.25
+     }
+    }
+   },
+   "example": "Once upon a time, there was a little dog named Max. Max lived by the big sea. Every day, Max felt calm and very happy. He played and swam all day with his friends.\nOne day, Max heard a strange noise. He didn't know what it was. He looked around sea and saw birds in the sky. One little one was shivering. Max looked anxious. He still didn't want to play with one. Max's friends saw him and asked, \"What's wrong, Max?\"\n\"istle, Max does not look like you!\" he said. His friends all swam away, and Max's"
+  },
+  "base + mood delta": {
+   "intended": {
+    "character": "dog",
+    "setting": "forest",
+    "mood": "sad"
+   },
+   "score": {
+    "character": {
+     "value": "dog",
+     "hit": 0.25,
+     "others": {
+      "cat": 0.12,
+      "bird": 0.25
+     }
+    },
+    "setting": {
+     "value": "forest",
+     "hit": 0.12,
+     "others": {
+      "city": 0.0,
+      "beach": 0.0
+     }
+    },
+    "mood": {
+     "value": "sad",
+     "hit": 1.0,
+     "others": {
+      "happy": 0.38
+     }
+    }
+   },
+   "example": "Once upon a time there was a little dog named Max. Max lived in a big, green field. He always felt so alone and he felt sad because he was all all alone. He was all alone, and Max decided to search for someone.\nAs Max walked he came across the field a loud noise. He went through the sky and saw a group of birds. Max said to himself \"Hey, I want to play with you!\" The other birds looked up and asked, \"Why are you sad, Max?\"\n\"No one does not look like me!\" he said, \"I just like to play games! I"
+  },
+  "base + all three deltas": {
+   "intended": {
+    "character": "cat",
+    "setting": "beach",
+    "mood": "sad"
+   },
+   "score": {
+    "character": {
+     "value": "cat",
+     "hit": 0.0,
+     "others": {
+      "dog": 0.75,
+      "bird": 0.0
+     }
+    },
+    "setting": {
+     "value": "beach",
+     "hit": 1.0,
+     "others": {
+      "forest": 0.0,
+      "city": 0.0
+     }
+    },
+    "mood": {
+     "value": "sad",
+     "hit": 1.0,
+     "others": {
+      "happy": 0.25
+     }
+    }
+   },
+   "example": "Once upon a time, there was a little dog named Max. Max lived all by himself on the sea. One day, he felt sad because he was feeling all alone. He wished he needed a friend. Max decided to go for a walk and explore in the ocean.\nAs Max walked along the beach, he saw a group fish now One of was shivering. Max thought to himself, “Why do you want to play with the one?” Max swam up to him and asked, “Why are you shivering to the ocean? No one does to look like me!” Sam said, “Because I like to stay here! I"
+  },
+  "levels 1-2 base, rest target": {
+   "intended": {
+    "character": "dog",
+    "setting": "forest",
+    "mood": "happy"
+   },
+   "score": {
+    "character": {
+     "value": "dog",
+     "hit": 1.0,
+     "others": {
+      "cat": 0.0,
+      "bird": 0.0
+     }
+    },
+    "setting": {
+     "value": "forest",
+     "hit": 0.0,
+     "others": {
+      "city": 0.0,
+      "beach": 1.0
+     }
+    },
+    "mood": {
+     "value": "happy",
+     "hit": 0.38,
+     "others": {
+      "sad": 1.0
+     }
+    }
+   },
+   "example": "Once upon a time, there was a little dog named Max. Max lived by the beach by by the sea. Every day, he felt lonely and he was very sad because he was all alone.\nOne day Max decided to go for a walk through the ocean. There he came across one of the beach on one side of other fish swimming to one alone. Max thought to himself, “Maybe a small one want to play with me.” But one dog saw him and asked, “Why are you leading Max to the ocean?”\nMax did not look like look. He hope he wanted to play him. So the other growled"
+  },
+  "levels 1-2 target, rest base": {
+   "intended": {
+    "character": "cat",
+    "setting": "beach",
+    "mood": "sad"
+   },
+   "score": {
+    "character": {
+     "value": "cat",
+     "hit": 0.12,
+     "others": {
+      "dog": 0.38,
+      "bird": 0.38
+     }
+    },
+    "setting": {
+     "value": "beach",
+     "hit": 0.0,
+     "others": {
+      "forest": 0.5,
+      "city": 0.0
+     }
+    },
+    "mood": {
+     "value": "sad",
+     "hit": 0.5,
+     "others": {
+      "happy": 1.0
+     }
+    }
+   },
+   "example": "Once upon a time, there was a mule named Max. Max lived in a big, green park. Max was a happy mule. He liked to run and play with his friends all day long.\nOne day, Max heard a loud noise. It was a big tree! The birds were and tried to scare Max in the tree. Max thought it was a bad idea. Max said, \"Why do you want to play with me, Max?\"\nMax's friends asked, \"Why are you complain?\" Max said, \"I do not not like like the loud noise. I want to play alone.\" Max's other friends"
+  }
+ },
+ "composed_vs_target_agreement": 0.86,
+ "note": "hit = share of generated stories containing words for the intended value; others = the same for the competing values. Keyword matching is a rough signal."
+}
