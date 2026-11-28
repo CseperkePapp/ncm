@@ -1,0 +1,671 @@
+<meta charset="utf-8">
+<title>Coarse-to-Fine Notebook</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: a lab notebook. Sticky tab strip, one experiment per tab; every figure is drawn from the run data in the script below.
+   The level ladder (1 → 128 codes) is the recurring motif: ochre = coarse levels (meaning), teal = fine levels (wording). */
+:root {
+  --bg: #f3f5f2;
+  --surface: #ffffff;
+  --sunk: #e8ece7;
+  --fg: #1c2320;
+  --muted: #5d6b65;
+  --line: #d3dbd5;
+  --coarse: #b7791f;
+  --coarse-soft: #f4e6cc;
+  --fine: #2c6e70;
+  --fine-soft: #d6e8e6;
+  --good: #2f7d4a;
+  --warn: #a8641a;
+  --bad: #a83a32;
+  --display: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
+  --body: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --mono: "IBM Plex Mono", Consolas, "Cascadia Mono", monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #131816; --surface: #1b2220; --sunk: #232c29; --fg: #e4ebe7; --muted: #94a39c; --line: #33403b;
+    --coarse: #e0a547; --coarse-soft: #3d3020; --fine: #5fb3b0; --fine-soft: #1d3634;
+    --good: #5cbf7e; --warn: #e0a547; --bad: #e0776d; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #131816; --surface: #1b2220; --sunk: #232c29; --fg: #e4ebe7; --muted: #94a39c; --line: #33403b;
+  --coarse: #e0a547; --coarse-soft: #3d3020; --fine: #5fb3b0; --fine-soft: #1d3634;
+  --good: #5cbf7e; --warn: #e0a547; --bad: #e0776d; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { background: var(--bg); color: var(--fg); font: 16px/1.6 var(--body); }
+.wrap { max-width: 1080px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+h1, h2, h3 { font-family: var(--display); text-wrap: balance; line-height: 1.15; margin: 0; }
+h1 { font-size: clamp(30px, 5vw, 46px); font-weight: 700; letter-spacing: -0.02em; }
+h2 { font-size: clamp(22px, 3vw, 28px); font-weight: 600; letter-spacing: -0.01em; }
+h3 { font-size: 18px; font-weight: 600; }
+p { margin: 0; max-width: 68ch; }
+.eyebrow { font: 500 12px/1 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+.mono { font-family: var(--mono); }
+.muted { color: var(--muted); }
+code { font: 0.92em var(--mono); background: var(--sunk); padding: 1px 5px; border-radius: 4px; }
+a { color: var(--fine); }
+
+/* Hero */
+.hero { padding-block: 40px 28px; display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 36px; align-items: center; }
+.hero .lede { font-size: 18px; color: var(--muted); margin-top: 14px; }
+.hero .lede b { color: var(--fg); font-weight: 600; }
+@media (max-width: 820px) { .hero { grid-template-columns: 1fr; gap: 20px; } }
+.ladder svg { width: 100%; height: auto; display: block; }
+
+/* Tabs */
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg); }
+.tabs { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--bg); border-bottom: 1px solid var(--line); }
+.tabs .wrap { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: thin; }
+.tabs a {
+  flex: 0 0 auto; text-decoration: none; color: var(--muted); font: 500 14px/1 var(--body);
+  padding: 14px 12px 12px; border-bottom: 3px solid transparent; white-space: nowrap;
+}
+.tabs a .n { font: 500 11px var(--mono); margin-right: 6px; color: var(--muted); }
+.tabs a:hover { color: var(--fg); }
+.tabs a[aria-selected="true"] { color: var(--fg); border-bottom-color: var(--coarse); }
+.tabs a:focus-visible { outline: 2px solid var(--fine); outline-offset: -2px; }
+
+/* Panels */
+main { padding-block: 32px 64px; }
+section.panel { display: grid; gap: 28px; }
+.head { display: grid; gap: 10px; }
+.head p { color: var(--muted); font-size: 17px; }
+.grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+.grid3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+@media (max-width: 820px) { .grid2, .grid3 { grid-template-columns: 1fr; } }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 20px 22px; display: grid; gap: 12px; align-content: start; min-width: 0; }
+.figure { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 20px 22px; display: grid; gap: 14px; min-width: 0; }
+.figure .cap { font-size: 14px; color: var(--muted); }
+.scroll { overflow-x: auto; }
+.verdict { display: inline-flex; align-items: center; gap: 6px; font: 600 12px/1 var(--mono); letter-spacing: .04em; padding: 5px 9px; border-radius: 99px; }
+.v-yes { background: color-mix(in srgb, var(--good) 16%, transparent); color: var(--good); }
+.v-part { background: color-mix(in srgb, var(--warn) 18%, transparent); color: var(--warn); }
+.v-no { background: color-mix(in srgb, var(--bad) 14%, transparent); color: var(--bad); }
+.big { font: 600 34px/1 var(--display); letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.quote { font-size: 15px; line-height: 1.55; border-left: 3px solid var(--line); padding-left: 12px; color: var(--fg); }
+.quote.coarse { border-color: var(--coarse); }
+.quote.fine { border-color: var(--fine); }
+
+/* Mapping table */
+table { border-collapse: collapse; width: 100%; font-size: 15px; }
+th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font: 500 12px var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+td.num { font-variant-numeric: tabular-nums; font-family: var(--mono); }
+
+/* Segmented control */
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: var(--surface); flex-wrap: wrap; }
+.seg button { font: 500 14px var(--body); color: var(--muted); background: transparent; border: 0; padding: 9px 14px; cursor: pointer; border-right: 1px solid var(--line); }
+.seg button:last-child { border-right: 0; }
+.seg button[aria-pressed="true"] { background: var(--fg); color: var(--bg); }
+.seg button:focus-visible { outline: 2px solid var(--fine); outline-offset: -2px; }
+.dial-out { font-size: 17px; line-height: 1.6; min-height: 5.5em; }
+.dial-out mark { background: var(--coarse-soft); color: var(--fg); padding: 0 2px; border-radius: 3px; }
+
+/* Atlas */
+.atlas { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; }
+.atlas details { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; min-width: 0; }
+.atlas summary { list-style: none; cursor: pointer; padding: 14px 16px; display: grid; gap: 8px; }
+.atlas summary::-webkit-details-marker { display: none; }
+.atlas summary:focus-visible { outline: 2px solid var(--fine); outline-offset: 2px; border-radius: 10px; }
+.atlas details[open] { border-color: var(--coarse); }
+.atlas .name { font: 600 15px var(--display); }
+.atlas .row { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 12.5px; color: var(--muted); }
+.steps { display: flex; gap: 3px; }
+.steps i { width: 18px; height: 18px; border-radius: 4px; background: var(--sunk); display: grid; place-items: center; font: 500 9px var(--mono); font-style: normal; color: var(--muted); }
+.share { height: 4px; background: var(--sunk); border-radius: 2px; overflow: hidden; }
+.share b { display: block; height: 100%; background: var(--coarse); }
+.atlas .ex { padding: 0 16px 14px; font-size: 14px; color: var(--muted); }
+
+/* Heatmaps */
+.heat { display: grid; gap: 4px; font-size: 13px; }
+.heat .r { display: grid; grid-template-columns: 92px repeat(var(--cols), minmax(28px, 1fr)); gap: 4px; align-items: center; }
+.heat .c { height: 38px; border-radius: 5px; display: grid; place-items: center; font: 500 12px var(--mono); font-variant-numeric: tabular-nums; }
+.heat .lbl { color: var(--muted); font-family: var(--mono); font-size: 12px; }
+.heat .hd .c { height: auto; background: none; color: var(--muted); }
+
+/* Bars */
+.bars { display: grid; gap: 14px; }
+.bars .cond { display: grid; gap: 6px; }
+.bars .cond .t { font-size: 14px; font-weight: 500; }
+.bars .trio { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.bar { display: grid; gap: 3px; font-size: 12px; color: var(--muted); min-width: 0; }
+.bar .track { height: 10px; background: var(--sunk); border-radius: 5px; overflow: hidden; }
+.bar .track b { display: block; height: 100%; border-radius: 5px; }
+
+/* Accordions */
+.acc { display: grid; gap: 10px; }
+.acc details { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; }
+.acc summary { cursor: pointer; list-style: none; padding: 16px 20px; display: flex; gap: 12px; align-items: baseline; }
+.acc summary::-webkit-details-marker { display: none; }
+.acc summary::before { content: "+"; font: 600 18px/1 var(--mono); color: var(--coarse); width: 14px; flex: 0 0 14px; }
+.acc details[open] summary::before { content: "−"; }
+.acc summary:focus-visible { outline: 2px solid var(--fine); outline-offset: 2px; border-radius: 12px; }
+.acc summary h3 { font-size: 17px; }
+.acc .body { padding: 0 20px 20px 46px; display: grid; gap: 12px; }
+.acc .body ul { margin: 0; padding-left: 20px; display: grid; gap: 6px; max-width: 68ch; }
+@media (max-width: 560px) { .acc .body { padding-left: 20px; } }
+
+.flow svg { width: 100%; height: auto; display: block; }
+svg text { font-family: var(--body); }
+footer { border-top: 1px solid var(--line); padding-block: 22px 40px; font-size: 14px; color: var(--muted); }
+@media (prefers-reduced-motion: no-preference) { .dial-out, .bar .track b, .share b { transition: all .25s ease; } }
+</style>
+
+<div class="wrap">
+  <header class="hero">
+    <div>
+      <div class="eyebrow">NCM × Decision Themes · lab notebook · Nov 2026</div>
+      <h1 style="margin-top:12px">A story model that already thinks in values and relationships</h1>
+      <p class="lede">We ran Stanford's Next-Concept Model on a home PC and tested it against the DTS idea: <b>a few values, plus stored relationships, produce a whole system</b>. It mostly holds. Meaning lives in the top four levels, those values can be written by hand and named, and learned offsets act like derivation rules.</p>
+    </div>
+    <div class="ladder" id="ladder" aria-label="The twelve levels of a TinyStories sample"></div>
+  </header>
+</div>
+
+<nav class="tabs" aria-label="Experiments">
+  <div class="wrap" role="tablist">
+    <a href="#overview" role="tab" data-tab="overview"><span class="n">00</span>Summary</a>
+    <a href="#levels" role="tab" data-tab="levels"><span class="n">01</span>Root code &amp; kept levels</a>
+    <a href="#atlas" role="tab" data-tab="atlas"><span class="n">02</span>Concept atlas</a>
+    <a href="#dial" role="tab" data-tab="dial"><span class="n">03</span>Write your own</a>
+    <a href="#axes" role="tab" data-tab="axes"><span class="n">04</span>Axes</a>
+    <a href="#rules" role="tab" data-tab="rules"><span class="n">05</span>Derivation rules</a>
+    <a href="#next" role="tab" data-tab="next"><span class="n">06</span>Where this goes</a>
+  </div>
+</nav>
+
+<main class="wrap">
+
+<!-- 00 SUMMARY -->
+<section class="panel" id="p-overview" data-panel="overview">
+  <div class="head">
+    <div class="eyebrow">Summary</div>
+    <h2>What we found, in five lines</h2>
+  </div>
+  <div class="grid3" id="scorecard"></div>
+
+  <div class="figure">
+    <h3>The mapping that held up</h3>
+    <div class="scroll">
+      <table>
+        <thead><tr><th>DTS</th><th>What it means there</th><th>What we found in NCM</th><th>Status</th></tr></thead>
+        <tbody>
+          <tr><td><b>VT</b> · values</td><td>Base colours, sizes, ratios</td><td>The codes in levels 1–4 (49 of 641). Picked from the atlas, kept from a result, or encoded from your own text.</td><td><span class="verdict v-yes">holds</span></td></tr>
+          <tr><td><b>DT</b> · relationships</td><td>Algorithms and derivations</td><td>The trained model fills the other 592 codes consistently. Learned, not written.</td><td><span class="verdict v-part">learned, opaque</span></td></tr>
+          <tr><td><b>Semantic tokens</b></td><td><code>--role-card</code> → surface</td><td>Atlas concepts: a name pointing at a set of coarse codes (16 found).</td><td><span class="verdict v-yes">holds</span></td></tr>
+          <tr><td><b>Independent axes</b></td><td>Tone, Density, Shape…</td><td>Slots tied to positions in the text. Setting was clean, mood overlapped it, character was not stored at all.</td><td><span class="verdict v-part">partly</span></td></tr>
+          <tr><td><b>Derivation rules</b></td><td><code>offset: {H: 180}</code></td><td>A learned happy→sad offset works on new stories within a safe strength range.</td><td><span class="verdict v-yes">holds</span></td></tr>
+          <tr><td><b>Determinism</b></td><td>Same inputs → same golden hash</td><td>Temperature 0 with kept levels gives an identical hash every time.</td><td><span class="verdict v-yes">holds</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <div class="card">
+      <h3>Why it matters</h3>
+      <p>Nobody designed NCM to work like DTS. Training pushed the big decisions to the top of the hierarchy and left the rest as derived detail. That is evidence the VT/DT split is a natural shape for generated systems, not only a convenient way to organise CSS.</p>
+      <p>It also gives a measurable idea that applies to DTS itself: a <b>specification cost</b>. A dog story is pinned by 9 codes; a girl-with-a-violin story needs 49. Some decisions are cheap to make, others are expensive.</p>
+    </div>
+    <div class="card">
+      <h3>How much to trust it</h3>
+      <p>One small model (110M parameters, children's stories), one run per experiment, 4–8 generations per condition, and keyword matching to score them. Read every percentage here as a direction, not a measurement. The code to rerun each experiment is in the fork: <code>tools/concept_atlas.py</code>, <code>tools/axes_experiment.py</code>, <code>tools/derivation_rules.py</code>.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 01 LEVELS -->
+<section class="panel" id="p-levels" data-panel="levels" hidden>
+  <div class="head">
+    <div class="eyebrow">Experiment 01 · root code and kept levels</div>
+    <h2>One code is a hint. Forty-nine codes are a story.</h2>
+    <p>NCM writes in 12 levels: 1 code, then 8, 16, 24 … up to 128. We fixed the first levels of a story and let the model redo the rest with a new seed.</p>
+  </div>
+  <div class="grid2">
+    <div class="figure">
+      <h3>Same story, new seed. How many levels do you keep?</h3>
+      <div class="seg" role="group" aria-label="Levels kept" id="keepSeg"></div>
+      <div class="dial-out" id="keepOut"></div>
+      <div class="cap" id="keepCap"></div>
+    </div>
+    <div class="card">
+      <h3>Three findings</h3>
+      <div><div class="big">55%</div><p class="muted">Stories sharing a level-1 root code land in the same concept 55% of the time, against 12% by chance. A real signal, but re-generating from the root alone almost never reproduces a concept.</p></div>
+      <div><div class="big">4 levels</div><p class="muted">Keeping levels 1–4 (49 codes) kept the Lily-and-the-bird plot; only the wording changed ("a white bird on a rock" instead of "a small bird on a bench").</p></div>
+      <div><div class="big">= hash</div><p class="muted">At temperature 0, different seeds with the same kept levels gave the identical output hash. Same values plus same relationships, same result.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 02 ATLAS -->
+<section class="panel" id="p-atlas" data-panel="atlas" hidden>
+  <div class="head">
+    <div class="eyebrow">Experiment 02 · naming the codes</div>
+    <h2>Sixteen named concepts from 512 stories</h2>
+    <p>A small meaning model (MiniLM) grouped 512 generated stories; each group is named by its most distinctive words and stores the coarse codes of its most typical story. The four squares on each card show how often re-generations landed back in that concept when 1, 2, 3 or 4 levels were kept. Open a card for its typical story.</p>
+  </div>
+  <div class="figure">
+    <h3>Average across concepts: how many levels does it take?</h3>
+    <div id="atlasCurve"></div>
+    <div class="cap">Share of re-generations that landed back in the same concept, averaged over all 16 concepts (6 re-generations each per depth).</div>
+  </div>
+  <div class="atlas" id="atlasGrid"></div>
+  <p class="muted" style="font-size:14px">Names lean on character names (Tim, Lily, Mia) because TinyStories reuses a few names heavily. Three concepts have only 1–4 stories and are less reliable.</p>
+</section>
+
+<!-- 03 DIAL -->
+<section class="panel" id="p-dial" data-panel="dial" hidden>
+  <div class="head">
+    <div class="eyebrow">Experiment 03 · authored values</div>
+    <h2>Write the value yourself, then choose how literally to take it</h2>
+    <p>NCM's tokenizer turns any text into the model's own codes. Keeping more levels of your text moves the result from "the same kind of story" to "your story, continued". It works like a specificity dial.</p>
+  </div>
+  <div class="figure">
+    <div class="quote coarse"><span class="eyebrow">Written</span><br>Once upon a time, there was a shy fox named Rosie. She had a basket of red berries, but she did not want to share them with her friends.</div>
+    <div class="seg" role="group" aria-label="Levels kept from the written text" id="dialSeg"></div>
+    <div class="dial-out" id="dialOut"></div>
+    <div class="cap" id="dialCap"></div>
+  </div>
+  <div class="card">
+    <h3>In the app</h3>
+    <p>Second example, from the browser test: <i>"a little robot named Pip who was afraid of the dark"</i> with 3 levels kept came back as <i>"a little penguin named Pip. Pip was scared of the dark…"</i>. The fear and the name are coarse decisions; robot versus penguin is wording.</p>
+  </div>
+</section>
+
+<!-- 04 AXES -->
+<section class="panel" id="p-axes" data-panel="axes" hidden>
+  <div class="head">
+    <div class="eyebrow">Experiment 04 · independent axes</div>
+    <h2>Axes exist, but they are slots in the sentence, not abstract dials</h2>
+    <p>We encoded 18 versions of one template: <i>"a little {dog/cat/bird} named Max. Max lived {in a forest / in a city / by the sea}. Every day Max felt very {happy/sad}…"</i>. Then we looked at which codes each change touches, and copied only those codes onto a base story.</p>
+  </div>
+  <div class="grid2">
+    <div class="figure">
+      <h3>Share of codes that change, per level</h3>
+      <div class="heat scroll" id="heatLevels"></div>
+      <div class="cap">Character changes almost nothing in levels 1–6. Setting always changes level 1. Mood touches the top levels most.</div>
+    </div>
+    <div class="figure">
+      <h3>Where in level 2 (8 slots, about 16 words each)</h3>
+      <div class="heat scroll" id="heatSlots"></div>
+      <div class="cap">Setting lives in one slot, the "Max lived…" sentence. Mood uses that slot and the next one, so the two overlap.</div>
+    </div>
+  </div>
+  <div class="figure">
+    <h3>Copying one attribute's codes onto the base story (dog · forest · happy)</h3>
+    <div class="bars" id="compBars"></div>
+    <div class="cap">Share of 8 generations whose text contains words for each attribute value. Ochre = the value we asked for. A clean axis changes its own bar and leaves the other two alone.</div>
+  </div>
+  <div class="grid3">
+    <div class="card"><span class="verdict v-yes">clean axis</span><h3>Setting</h3><p class="muted">One code changed: beach in 100% of stories, dog kept in 88%, happy kept in 100%.</p></div>
+    <div class="card"><span class="verdict v-part">tangled</span><h3>Mood</h3><p class="muted">Sad in 100%, but forest dropped to 12%. The mood codes overlap the setting slot.</p></div>
+    <div class="card"><span class="verdict v-no">not stored</span><h3>Character</h3><p class="muted">Even the cat text encoded directly came back as a dog. To this model, which animal is wording, not a concept.</p></div>
+  </div>
+  <div class="card">
+    <h3>A warning for DTS: fine levels don't re-derive</h3>
+    <p>Taking levels 1–2 from one story and 3–4 from another gave a story that followed the <b>finer</b> levels. Each level is a correction relative to the levels above it; moved onto different coarse codes, it keeps its old meaning. In DTS terms, DT must be re-run when VT changes. Pasting old derived values is not enough. The app's "keep levels" does this correctly: it regenerates everything finer.</p>
+  </div>
+</section>
+
+<!-- 05 RULES -->
+<section class="panel" id="p-rules" data-panel="rules" hidden>
+  <div class="head">
+    <div class="eyebrow">Experiment 05 · derivation rules</div>
+    <h2>One learned offset turns new happy stories sad</h2>
+    <p>We averaged the difference between 48 happy/sad sentence pairs into one offset, the learned version of <code>offset: {H: 180}</code>. Then we applied it at increasing strength to six happy stories the rule had never seen: a kite, a cake, a frog, a shell, a garden, a puppy.</p>
+  </div>
+  <div class="grid2">
+    <div class="figure"><h3>Per-position rule</h3><div id="chartPos"></div></div>
+    <div class="figure"><h3>Single global offset</h3><div id="chartGlob"></div></div>
+  </div>
+  <div class="cap muted" style="font-size:14px" id="legendRules"></div>
+  <div class="grid3">
+    <div class="card"><span class="eyebrow">No rule</span><div class="quote fine">Jack had a kite. He ran in the park with his kite. The kite flew high in the sky, and he laughed with delight as the wind blew.</div></div>
+    <div class="card"><span class="eyebrow">Per-position × 4</span><div class="quote coarse">Lily was playing kite in the park with her kite. The kite flew very high in the sky. She cried and cried and cried.</div><span class="verdict v-yes">sad, kite kept</span></div>
+    <div class="card"><span class="eyebrow">Global × 4</span><div class="quote">Little Johnny was in pain. He was in the park and his friends were flying high in the sky. He cried and cried.</div><span class="verdict v-no">sad, kite gone</span></div>
+  </div>
+  <div class="card">
+    <h3>What it means</h3>
+    <p>Rules exist, they are learned, and they have a <b>safe range</b>. Past it, the rule overwrites the subject. That range differs per concept: on the atlas concept "spot · dog · run" the dog survived up to +2 and was lost at +3. A DTS validator would report this kind of limit without stopping anyone from exploring. The app's mood slider uses the per-position rule.</p>
+  </div>
+</section>
+
+<!-- 06 NEXT -->
+<section class="panel" id="p-next" data-panel="next" hidden>
+  <div class="head">
+    <div class="eyebrow">Where this goes</div>
+    <h2>Your questions, answered one at a time</h2>
+  </div>
+  <div class="acc">
+
+    <details open>
+      <summary><h3>Is NCM taken from image generation?</h3></summary>
+      <div class="body">
+        <p>Yes. For images the idea is called next-scale prediction: generate a tiny version of the picture, then a larger one, then a larger one, each refining the last (VAR, 2024). NCM's lead author earlier built HMAR, a faster version of that for images, and the NCM paper cites it. NCM takes the same coarse-to-fine ladder and applies it to text.</p>
+        <p>So everything on this page should transfer to images, where the levels are even more natural: coarse levels hold composition, layout and colour masses; fine levels hold texture and edges.</p>
+      </div>
+    </details>
+
+    <details>
+      <summary><h3>Could this direct image and video generation better than prompts?</h3></summary>
+      <div class="body">
+        <p>For control, likely yes. A prompt is one shot of words that the model interprets however it likes. The approach here gives you three separate handles:</p>
+        <ul>
+          <li><b>Values</b>: pin the coarse levels (the composition) and only re-roll the fine ones. Same layout, new rendering.</li>
+          <li><b>Named concepts</b>: an atlas of looks, each a stored set of codes you can pick and combine.</li>
+          <li><b>Rules as sliders</b>: learned offsets such as warmer/colder, calmer/busier, day/night, each with a strength and a safe range.</li>
+        </ul>
+        <p>Image researchers have shown the slider part works for diffusion models ("concept sliders", 2023). What this work adds is the DTS structure around it: values, relationships, a determinism hash, and validation. For video, coarse levels could hold the motion and staging of a shot, so you could keep the choreography and restyle it.</p>
+      </div>
+    </details>
+
+    <details>
+      <summary><h3>A slider-based prompt machine?</h3></summary>
+      <div class="body">
+        <p>That's what the app has started to become: a concept picker (semantic token), a keep-levels slider (how literally to take it), a mood slider (a derivation rule), a creativity slider, and a hash to prove you got the same thing twice. Prompts become the way you <i>seed</i> a value, and the sliders do the steering.</p>
+        <p>The honest limit is that each slider has to be learned from examples, as the mood rule was from 48 sentence pairs. That's cheap to do per rule, and it makes the rule's safe range something you can measure.</p>
+      </div>
+    </details>
+
+    <details>
+      <summary><h3>Can we adjust temperature? How does it work with TinyStories?</h3></summary>
+      <div class="body">
+        <p>Yes, it's the Creativity slider in the app. At every level the model scores each of the 4,096 possible codes for each position. Temperature decides how it picks: at 0 it always takes the top-scoring code, so the result is fully determined by the kept values. Higher values let less likely codes through, which gives more surprising stories and, pushed far enough, broken ones. TinyStories' default is 0.7.</p>
+        <p>For DTS-style use, temperature 0 is the interesting setting, because it makes the model behave like a resolver: same inputs, same hash.</p>
+      </div>
+    </details>
+
+    <details>
+      <summary><h3>The play-by-mail connection</h3></summary>
+      <div class="body">
+        <p>This is the same problem. A play-by-mail game can only send small messages, yet both sides need the same rich world. The answer is to send <b>values</b> (a seed, a few codes, the players' orders) and let both sides run the same <b>relationships</b> to rebuild everything else, then compare a <b>hash</b> to confirm they agree. Multiplayer strategy games still use it today, under the name lockstep simulation: they send only inputs, never the world.</p>
+        <p>What's new is that the relationships can now be learned. A turn report could be 49 codes plus a seed, and each side's model would expand it into the full narrative, identically at temperature 0.</p>
+      </div>
+    </details>
+
+    <details>
+      <summary><h3>Is this how Midjourney's /describe works?</h3></summary>
+      <div class="body">
+        <p>Probably not in the same way, though Midjourney hasn't published its internals. <code>/describe</code> turns an image into suggested <i>prompt text</i>, most likely with a captioning model. What we did with "write your own" is the opposite direction and deeper: we turned text into the model's <i>own codes</i>, which image researchers call inversion. Codes are far more exact than a caption: with 6 levels kept, NCM reproduced the fox story nearly word for word and then continued it. A caption can't do that.</p>
+      </div>
+    </details>
+
+    <details>
+      <summary><h3>The DTS theme model (#4): is it an MCP?</h3></summary>
+      <div class="body">
+        <p>It would sit next to your existing <code>dt-mcp</code> as one more tool, with a strict split: the model proposes values, and your pure resolver decides.</p>
+        <div class="flow" id="flow"></div>
+        <p>The model never writes EffectiveConfig, so every guarantee DTS has today survives. Experiment 04 adds one design rule: lay the training data out so each axis (Tone, Emphasis, Size, Density, Shape) has its own region of the sequence, because NCM learns slots by position.</p>
+      </div>
+    </details>
+
+    <details>
+      <summary><h3>Rule 30 and adding more colours: on track or off?</h3></summary>
+      <div class="body">
+        <p>On track, as a way of thinking. Your colour ladder runs in the opposite direction to NCM's:</p>
+        <ul>
+          <li><b>NCM adds levels</b> to see more <i>detail</i>: 1 → 8 → … → 128 codes, coarse to fine in space.</li>
+          <li><b>Your colours add history</b>: 2 values → 5 colours → 8 ancestry colours (the full parent triple). Each step keeps information the plain picture throws away.</li>
+          <li><b>Keep adding colours</b> and the next rung records grandparents too: a 5-cell window, 32 colours; k generations back means 2<sup>2k+1</sup> colours. Each rung makes more local structure exact, but the alphabet doubles twice per step. The complexity moves into the grammar; it doesn't disappear.</li>
+        </ul>
+        <p>Rule 30 itself is pure DTS: one initial row (the value) and one rule (the relationship) produce everything, deterministically. What a learned model cannot do is shortcut its centre column, which is random enough that Mathematica once used it as a random-number generator. Two experiments that do fit:</p>
+        <ul>
+          <li><b>Coarse-graining test</b>: train a small coarse-to-fine model on Rule 30 patches, give it block averages, and measure how much fine detail it can predict. That measures how "coarse-grainable" each region is, with the edges, where you found exact periods, as the control.</li>
+          <li><b>Constraint filling</b>: NCM solves 90% of hard Sudokus because it refines a whole board in parallel. Filling in hidden ancestry colours consistently with your five-colour grammar is the same kind of problem.</li>
+        </ul>
+      </div>
+    </details>
+
+    <details>
+      <summary><h3>What could this become for a mind like yours?</h3></summary>
+      <div class="body">
+        <p>Your projects share a pattern: DTS, the colour grammar and play-by-mail all keep the <i>relationships</i> and derive the rest. Four directions that build on that:</p>
+        <ul>
+          <li><b>A relationship instrument</b>: one app where any generator (stories, images, later themes) is driven by named values, kept levels, rule sliders and a hash. A synthesizer for meaning instead of sound.</li>
+          <li><b>A seed-world engine</b>: play-by-mail rebuilt. Turns travel as a few codes; each player's machine expands them into the same story. Determinism and hashes keep everyone honest.</li>
+          <li><b>The DTS theme proposer</b> (#4): learned taste on top of a pure resolver, with per-axis "keep Tone, re-roll Density".</li>
+          <li><b>A coarse-graining lab</b> for Rule 30 and other automata: measure, region by region, how much of the picture the coarse view determines.</li>
+        </ul>
+        <p>The first is the natural next step, because the app already is a small version of it.</p>
+      </div>
+    </details>
+
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">Data from runs on 28 Nov 2026 with the NCM TinyStories checkpoint (HazyResearch/ncm, MIT) on CPU. Code and raw results: fork CseperkePapp/ncm, branch <code>cpu-support</code>.</div>
+</footer>
+
+<script>
+const LEVELS = [1, 8, 16, 24, 32, 40, 52, 64, 76, 92, 108, 128];
+const ATLAS = [
+  ["cat · unexpected · happened", .119, 3, [0, .67, .83, 1], "Once upon a time, there was a peaceful farm. On this farm, there were two friends, a cat and a dog. They liked to act. They played together every day."],
+  ["lily · girl · violin", .115, 4, [0, 0, .67, 1], "Once upon a time, there was a happy little girl named Lily. She lived in a small house with her mom and dad. Lily loved to play outside under the warm…"],
+  ["tim · boy · sam", .105, 2, [0, .83, .83, 1], "Once upon a time, there was a little boy named Tim. He was a bit nervous because he had never been to a big hill before. He wanted to explore the…"],
+  ["bird · river · sarah", .098, 3, [.17, .67, .83, 1], "Once upon a time, there was a little boy named Tom. Tom was a lucky who loved to climb. One sunny day, Tom went to the park. He saw a big tree…"],
+  ["tim · boy · sam · 2", .094, 4, [0, .67, .67, .83], "Once upon a time, there was a little boy named Tim. Tim had a big tooth that he loved very much. Every day, he would go for walks in the park…"],
+  ["spot · dog · run", .088, 2, [0, 1, 1, 1], "Once upon a time, in a small town, there lived a polite little dog named Spot. Spot loved to run around and play with everyone. One day, Spot saw a bi…"],
+  ["girl · mia · climbed", .080, 4, [0, .5, .5, .83], "Once upon a time, there was a little girl named Lucy. She loved to smile and play with dough. One day, Lucy found a big ball near her yard."],
+  ["lucy · girl · sit", .076, 4, [0, .17, .17, 1], "Once upon a time, there was a little girl named Lucy. She loved to sing and play with her toys. One day, Lucy saw a big door in her yard."],
+  ["ben · sara · twins", .061, 3, [0, .67, 1, 1], "Lily and Ben were best friends. They liked to play in the park and share. One day, they saw a big box of tape in the park."],
+  ["rabbit · bunny · forest", .059, 2, [.17, 1, .83, 1], "Once upon a time, there was a big bear. He lived in a dark cave. The bear liked to play with his friends. One day, while playing, he saw a rabbit."],
+  ["tim · ball · boy", .053, 4, [0, 0, .67, .83], "Once upon a time, there was a little boy named Tim. He loved to play with his football. One day, Tim went to the park with his mom."],
+  ["tom · slide · round", .021, 3, [.17, .5, .83, 1], "Lily and Tom were twins who liked to play in the living room. They had a big toy that could spin fast. One day, they saw a melon on the table."],
+  ["kitchen · explore · round", .014, 2, [0, .67, .67, .67], "Once upon a time, there was a little girl called Lucy. She was only three years old and loved to explore. One day she noticed something strange."],
+  ["mia · man · tom", .008, 4, [0, 0, .17, .67], "Tom and Mia are twins. They like to play in the park with their ball. One day, they see a big truck with a green slide."],
+  ["tom · ball · play", .008, 4, [0, 0, .17, .83], "One day, a little girl named Lucy went for a walk. She saw a big tree with a zip on it. Lucy was very excited and wanted to play."],
+  ["squash · moved · pushed", .002, 4, [0, 0, .5, 1], "Once upon a time, there was a big, pretty garden. In the garden, there was a small squash. The squash was very tall and strong."],
+];
+const KEEP_DEMO = {
+  "0": ["Once upon a time, there was a little girl named Lily. She was a restless girl who loved to run and play all day long. One sunny day, she saw a small bird sitting on a bench. The bird looked sad.", "Seed 7, nothing kept: the original story."],
+  "1": ["One day, a little boy named Tim went to the park to play. The park was big with a big yard. Tim liked to play…", "Root code #2684 kept, seed 99: a different story entirely."],
+  "4": ["Once upon a time, there was a little girl named Lily. She was a restless child who loved to run around and play… she saw a white bird sitting on a rock, looking sad and lonely.", "Levels 1–4 kept (49 codes), seed 99: same plot, new wording."],
+};
+const DIAL = {
+  "2": ["Once upon a time, there was a parrot named Polly. Polly was a stubborn parrot. She did not like to <mark>share</mark> her toys with friends.", "9 codes: only the theme survives (someone who won't share)."],
+  "3": ["Once upon a time, there was a big horse named <mark>Rosie</mark>. Rosie was a very selfish. She did not like to <mark>share</mark> her toys with all her friends.", "25 codes: the name comes back."],
+  "4": ["Once upon a time there was a <mark>shy</mark> giraffe named <mark>Rosie</mark>. Rosie had a <mark>basket</mark> full of <mark>berries</mark>, but she did not like to <mark>share</mark> with her friends.", "49 codes: shy, basket and berries come back. Fox is still wording."],
+  "6": ["Once upon a time there was a <mark>shy fox</mark> named <mark>Rosie</mark>. She had a lot of yummy <mark>berries</mark>, but she did not want to <mark>share</mark> them with her friends. One day, she decided to give…", "121 codes: your story, then the model continues it."],
+};
+const WHERE = {
+  character: [0, 0, 0, 0, .03, .04], setting: [1, .12, .12, .18, .19, .17], mood: [.33, .21, .17, .12, .11, .15],
+};
+const SLOTS = {
+  character: [0, 0, 0, 0, 0, 0, 0, 0], setting: [0, 1, 0, 0, 0, 0, 0, 0], mood: [0, .67, 1, 0, 0, 0, 0, 0],
+};
+// [label, [character value, hit], [setting value, hit], [mood value, hit]]
+const COMP = [
+  ["Base story", ["dog", .62], ["forest", .38], ["happy", 1]],
+  ["+ character codes (→ cat)", ["cat", 0], ["forest", .5], ["happy", 1]],
+  ["+ setting codes (→ beach)", ["dog", .88], ["beach", 1], ["happy", 1]],
+  ["+ mood codes (→ sad)", ["dog", .25], ["forest", .12], ["sad", 1]],
+  ["+ all three", ["cat", 0], ["beach", 1], ["sad", 1]],
+  ["Target text encoded directly", ["cat", 0], ["beach", 1], ["sad", 1]],
+];
+const CHANGED = { "+ character codes (→ cat)": 0, "+ setting codes (→ beach)": 1, "+ mood codes (→ sad)": 2, "+ all three": -1, "Target text encoded directly": -1 };
+const RULES = {
+  positional: [[0, .12, .96], [1, .08, .96], [1.5, .17, .96], [2, .29, .96], [3, .71, .88], [4, .96, 1], [6, 1, .75]],
+  global: [[0, .12, .96], [1, .62, .88], [1.5, 1, .54], [2, 1, .62], [3, 1, .33], [4, 1, 0], [6, 1, 0]],
+};
+
+const $ = id => document.getElementById(id);
+const css = name => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+const pct = v => Math.round(v * 100) + '%';
+const esc = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+/* Hero ladder: bar width proportional to codes per level */
+function drawLadder() {
+  const W = 460, rowH = 22, gap = 5, top = 8, left = 44, right = 150, maxW = W - left - right;
+  const H = top + LEVELS.length * (rowH + gap) + 6;
+  let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Twelve levels from 1 to 128 codes; levels 1 to 4 hold the meaning">`;
+  LEVELS.forEach((n, i) => {
+    const y = top + i * (rowH + gap), w = Math.max(3, maxW * n / 128);
+    const coarse = i < 4;
+    s += `<text x="${left - 10}" y="${y + rowH * 0.7}" text-anchor="end" font-size="11" fill="var(--muted)" style="font-family:var(--mono)">L${i + 1}</text>`;
+    s += `<rect x="${left}" y="${y}" width="${w}" height="${rowH}" rx="4" fill="${coarse ? 'var(--coarse)' : 'var(--fine)'}" opacity="${coarse ? 1 : 0.35 + 0.5 * (i / 11)}"/>`;
+    s += `<text x="${left + w + 6}" y="${y + rowH * 0.7}" font-size="11" fill="var(--muted)" style="font-family:var(--mono)">${n}</text>`;
+  });
+  const y1 = top, y4 = top + 4 * (rowH + gap) - gap, y12 = top + 12 * (rowH + gap) - gap, bx = W - right + 40;
+  s += `<path d="M${bx} ${y1} h8 v${y4 - y1} h-8" fill="none" stroke="var(--coarse)" stroke-width="1.5"/>`;
+  s += `<text x="${bx + 14}" y="${(y1 + y4) / 2 - 2}" font-size="12.5" font-weight="600" fill="var(--fg)">meaning</text>`;
+  s += `<text x="${bx + 14}" y="${(y1 + y4) / 2 + 13}" font-size="11" fill="var(--muted)">49 codes · VT</text>`;
+  s += `<path d="M${bx} ${y4 + gap + 2} h8 v${y12 - y4 - gap - 2} h-8" fill="none" stroke="var(--fine)" stroke-width="1.5"/>`;
+  s += `<text x="${bx + 14}" y="${(y4 + y12) / 2 - 2}" font-size="12.5" font-weight="600" fill="var(--fg)">wording</text>`;
+  s += `<text x="${bx + 14}" y="${(y4 + y12) / 2 + 13}" font-size="11" fill="var(--muted)">592 codes · DT fills</text>`;
+  $('ladder').innerHTML = s + '</svg>';
+}
+
+function scorecard() {
+  const rows = [
+    ['v-yes', 'holds', 'Meaning sits in the top', 'Levels 1–4 (49 of 641 codes) decide what a story is about; the model derives the rest.'],
+    ['v-yes', 'holds', 'Values can be named', '16 concepts from 512 stories; most are pinned by 2–4 levels in 67–100% of re-generations.'],
+    ['v-yes', 'holds', 'Values can be authored', 'Your own text encodes into codes; levels kept work as a specificity dial.'],
+    ['v-part', 'partly', 'Axes are slots', 'Setting is one clean slot; mood overlaps it; character isn\'t stored in coarse levels.'],
+    ['v-yes', 'holds', 'Rules can be learned', 'One happy→sad offset turned 96% of new stories sad and kept their subject.'],
+    ['v-yes', 'holds', 'Deterministic like DTS', 'Temperature 0 + kept levels → identical output hash across seeds.'],
+  ];
+  $('scorecard').innerHTML = rows.map(([cls, v, t, d]) =>
+    `<div class="card"><span class="verdict ${cls}">${v}</span><h3>${t}</h3><p class="muted" style="font-size:15px">${d}</p></div>`).join('');
+}
+
+function segmented(el, keys, labels, onPick, start) {
+  el.innerHTML = keys.map((k, i) => `<button type="button" data-k="${k}" aria-pressed="false">${labels[i]}</button>`).join('');
+  el.querySelectorAll('button').forEach(b => b.onclick = () => pick(b.dataset.k));
+  function pick(k) {
+    el.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.k === k)));
+    onPick(k);
+  }
+  pick(start);
+}
+
+function atlas() {
+  $('atlasGrid').innerHTML = ATLAS.map(([name, share, keep, cb, ex]) => {
+    const steps = cb.map((v, i) =>
+      `<i title="keep ${i + 1}: ${pct(v)}" style="background:color-mix(in srgb, var(--coarse) ${Math.round(v * 100)}%, var(--sunk));color:${v > .55 ? 'var(--surface)' : 'var(--muted)'}">${i + 1}</i>`).join('');
+    return `<details><summary>
+      <span class="name">${esc(name)}</span>
+      <div class="share" aria-hidden="true"><b style="width:${Math.min(100, share * 800)}%"></b></div>
+      <div class="row"><span>${(share * 100).toFixed(1)}% of stories · keep ${keep}</span><span class="steps" aria-label="consistency by levels kept">${steps}</span></div>
+    </summary><div class="ex">${esc(ex)}</div></details>`;
+  }).join('');
+
+  // Average consistency by levels kept
+  const avg = [0, 1, 2, 3].map(i => ATLAS.reduce((s, c) => s + c[3][i], 0) / ATLAS.length);
+  const W = 640, H = 190, L = 48, R = 20, T = 16, B = 34, w = W - L - R, h = H - T - B;
+  const x = i => L + (w / 3) * i, y = v => T + h * (1 - v);
+  let s = `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Average consistency rises from ${pct(avg[0])} with 1 level to ${pct(avg[3])} with 4 levels">`;
+  [0, .25, .5, .75, 1].forEach(v => {
+    s += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)" stroke-width="1"/>`;
+    s += `<text x="${L - 8}" y="${y(v) + 4}" text-anchor="end" font-size="11" fill="var(--muted)">${pct(v)}</text>`;
+  });
+  s += `<path d="M${avg.map((v, i) => `${x(i)} ${y(v)}`).join(' L')} L${x(3)} ${y(0)} L${x(0)} ${y(0)} Z" fill="var(--coarse)" opacity="0.12"/>`;
+  s += `<path d="M${avg.map((v, i) => `${x(i)} ${y(v)}`).join(' L')}" fill="none" stroke="var(--coarse)" stroke-width="2.5"/>`;
+  avg.forEach((v, i) => {
+    s += `<circle cx="${x(i)}" cy="${y(v)}" r="5" fill="var(--coarse)"/>`;
+    s += `<text x="${x(i)}" y="${y(v) - 11}" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--fg)">${pct(v)}</text>`;
+    s += `<text x="${x(i)}" y="${H - 10}" text-anchor="middle" font-size="12" fill="var(--muted)">${i + 1} level${i ? 's' : ''} · ${LEVELS.slice(0, i + 1).reduce((a, b) => a + b, 0)} codes</text>`;
+  });
+  $('atlasCurve').innerHTML = s + '</svg>';
+}
+
+function heat(el, data, cols, headLabel) {
+  el.style.setProperty('--cols', cols);
+  let s = `<div class="r hd"><span></span>${Array.from({ length: cols }, (_, i) => `<span class="c">${headLabel(i)}</span>`).join('')}</div>`;
+  for (const [attr, vals] of Object.entries(data)) {
+    s += `<div class="r"><span class="lbl">${attr}</span>${vals.map(v =>
+      `<span class="c" title="${attr}: ${pct(v)}" style="background:color-mix(in srgb, var(--fine) ${Math.round(v * 100)}%, var(--sunk));color:${v > .5 ? 'var(--surface)' : 'var(--muted)'}">${v ? pct(v) : '·'}</span>`).join('')}</div>`;
+  }
+  el.innerHTML = s;
+}
+
+function compBars() {
+  const names = ['character', 'setting', 'mood'];
+  $('compBars').innerHTML = COMP.map(([label, ...vals]) => {
+    const changed = CHANGED[label];
+    return `<div class="cond"><span class="t">${esc(label)}</span><div class="trio">${vals.map(([value, hit], i) => {
+      const target = changed === i || changed === -1;
+      return `<div class="bar"><span>${names[i]}: <b style="color:var(--fg)">${value}</b> ${pct(hit)}</span><span class="track"><b style="width:${hit * 100}%;background:${target ? 'var(--coarse)' : 'var(--fine)'}"></b></span></div>`;
+    }).join('')}</div></div>`;
+  }).join('');
+}
+
+function ruleChart(el, rows, band) {
+  const W = 480, H = 250, L = 46, R = 16, T = 18, B = 40, w = W - L - R, h = H - T - B;
+  const x = v => L + w * v / 6, y = v => T + h * (1 - v);
+  let s = `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Share of stories that turned sad and that kept their subject, by rule strength">`;
+  if (band) s += `<rect x="${x(band[0])}" y="${T}" width="${x(band[1]) - x(band[0])}" height="${h}" fill="var(--good)" opacity="0.10"/><text x="${(x(band[0]) + x(band[1])) / 2}" y="${T + 14}" text-anchor="middle" font-size="11" fill="var(--good)">works</text>`;
+  [0, .25, .5, .75, 1].forEach(v => {
+    s += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/>`;
+    s += `<text x="${L - 8}" y="${y(v) + 4}" text-anchor="end" font-size="11" fill="var(--muted)">${pct(v)}</text>`;
+  });
+  [0, 1, 2, 3, 4, 6].forEach(v => s += `<text x="${x(v)}" y="${H - 18}" text-anchor="middle" font-size="11" fill="var(--muted)">×${v}</text>`);
+  s += `<text x="${L + w / 2}" y="${H - 3}" text-anchor="middle" font-size="11" fill="var(--muted)">rule strength</text>`;
+  const line = (i, color, dash) => {
+    s += `<path d="M${rows.map(r => `${x(r[0])} ${y(r[i])}`).join(' L')}" fill="none" stroke="${color}" stroke-width="2.5" ${dash ? 'stroke-dasharray="5 4"' : ''}/>`;
+    rows.forEach(r => s += `<circle cx="${x(r[0])}" cy="${y(r[i])}" r="3.5" fill="${color}"><title>×${r[0]}: ${pct(r[i])}</title></circle>`);
+  };
+  line(1, 'var(--coarse)');
+  line(2, 'var(--fine)', true);
+  el.innerHTML = s + '</svg>';
+}
+
+function flow() {
+  const W = 760, H = 150;
+  const box = (x, w, title, sub, color) => `<rect x="${x}" y="40" width="${w}" height="70" rx="10" fill="var(--surface)" stroke="${color}" stroke-width="1.5"/>
+    <text x="${x + w / 2}" y="68" text-anchor="middle" font-size="14" font-weight="600" fill="var(--fg)">${title}</text>
+    <text x="${x + w / 2}" y="88" text-anchor="middle" font-size="11.5" fill="var(--muted)">${sub}</text>`;
+  const arrow = (x1, x2, label) => `<line x1="${x1}" y1="75" x2="${x2 - 6}" y2="75" stroke="var(--muted)" stroke-width="1.5"/><path d="M${x2 - 8} 70 L${x2} 75 L${x2 - 8} 80 Z" fill="var(--muted)"/><text x="${(x1 + x2) / 2}" y="64" text-anchor="middle" font-size="11" fill="var(--muted)">${label}</text>`;
+  let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Mood description goes to the NCM theme model, which proposes VT and DT; dt-mcp compiles and validates them into EffectiveConfig">`;
+  s += box(0, 150, 'Your description', '"calm, editorial"', 'var(--line)');
+  s += arrow(150, 196, '');
+  s += box(196, 170, 'NCM theme model', 'learned · may be wrong', 'var(--coarse)');
+  s += arrow(366, 420, 'VT + DT');
+  s += box(420, 170, 'dt-mcp resolver', 'compile · validate · repair', 'var(--fine)');
+  s += arrow(590, 630, '');
+  s += box(630, 130, 'EffectiveConfig', 'valid · hashed', 'var(--good)');
+  s += `<text x="281" y="132" text-anchor="middle" font-size="11" fill="var(--coarse)">proposes values</text><text x="505" y="132" text-anchor="middle" font-size="11" fill="var(--fine)">decides, deterministically</text>`;
+  $('flow').innerHTML = `<div class="scroll">${s}</svg></div>`;
+}
+
+function renderAll() {
+  drawLadder();
+  scorecard();
+  segmented($('keepSeg'), ['0', '1', '4'], ['Nothing (original)', 'Root code only', 'Levels 1–4'], k => {
+    $('keepOut').textContent = KEEP_DEMO[k][0];
+    $('keepCap').textContent = KEEP_DEMO[k][1];
+  }, '4');
+  segmented($('dialSeg'), ['2', '3', '4', '6'], ['Keep 2', 'Keep 3', 'Keep 4', 'Keep 6'], k => {
+    $('dialOut').innerHTML = DIAL[k][0];
+    $('dialCap').textContent = DIAL[k][1];
+  }, '4');
+  atlas();
+  heat($('heatLevels'), WHERE, 6, i => 'L' + (i + 1));
+  heat($('heatSlots'), SLOTS, 8, i => 's' + (i + 1));
+  compBars();
+  ruleChart($('chartPos'), RULES.positional, [3.6, 4.4]);
+  ruleChart($('chartGlob'), RULES.global, [0.8, 1.2]);
+  $('legendRules').innerHTML = '<span style="color:var(--coarse);font-weight:600">— solid: stories that turned sad</span> &nbsp; <span style="color:var(--fine);font-weight:600">- - dashed: stories that kept their own subject</span> &nbsp; Six held-out stories × 4 generations per point.';
+  flow();
+}
+
+/* Hash-routed tabs */
+const TABS = ['overview', 'levels', 'atlas', 'dial', 'axes', 'rules', 'next'];
+function show() {
+  const name = location.hash.slice(1);
+  const tab = TABS.includes(name) ? name : 'overview';
+  document.querySelectorAll('[data-panel]').forEach(p => p.hidden = p.dataset.panel !== tab);
+  document.querySelectorAll('[data-tab]').forEach(a => a.setAttribute('aria-selected', String(a.dataset.tab === tab)));
+}
+window.addEventListener('hashchange', () => { show(); const t = document.querySelector('.tabs'); if (window.scrollY > t.offsetTop) window.scrollTo({ top: t.offsetTop }); });
+renderAll();
+show();
+</script>
