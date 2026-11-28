@@ -41,12 +41,19 @@ def main():
         config, model_config = load_generation_config(args.config, args)
         inputs = load_inputs(config, model_config)
         if not torch.cuda.is_available():
-            raise ValueError('Generation requires a CUDA GPU')
+            # CPU fallback: CUDA graphs need a GPU, torch.compile needs a C++
+            # toolchain on CPU, and BF16 autocast is slow on most desktop CPUs.
+            args.cuda_graphs = False
+            args.compile = False
+            args.precision = 'fp32'
+            print('No CUDA GPU found; running on CPU in FP32 without compile or CUDA graphs.',
+                  file=sys.stderr, flush=True)
         if args.out and args.out.exists():
             raise ValueError(f'Output already exists: {args.out}')
     except (ValueError, FileNotFoundError) as error:
         parser.error(str(error))
-    torch.set_num_threads(4)
+    if torch.cuda.is_available():
+        torch.set_num_threads(4)
     print(f'Loading {model_config.task}; preparing {config.samples} example(s)…', file=sys.stderr, flush=True)
     messages = io.StringIO()
     try:

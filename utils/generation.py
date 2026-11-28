@@ -53,14 +53,16 @@ class Generator:
         self.options = options
         self.trajectory = trajectory
         self.checkpoint_dir = Path(checkpoint_dir)
+        # Run on CUDA when available; otherwise fall back to CPU.
+        self.device = torch.device('cuda' if torch.cuda.is_available() else 'cpu')
         config = self.config
         config.tokenizer.vqvae.checkpoint_path = str(self.checkpoint_dir / config.checkpoints.tokenizer)
         for key, name in (('vocab_file_path', 'bpe_vocab'), ('merges_file_path', 'bpe_merges')):
             if config.checkpoints.get(name):
                 config.tokenizer.pre_tokenizer[key] = str(self.checkpoint_dir / config.checkpoints[name])
         self.tokenizer = VQVAETokenizer.from_config(config.tokenizer)
-        codec = self.tokenizer.vqvae.cuda().eval()
-        self.model = NextConceptTransformer(vqvae_local=codec, config=config.model).cuda().eval()
+        codec = self.tokenizer.vqvae.to(self.device).eval()
+        self.model = NextConceptTransformer(vqvae_local=codec, config=config.model).to(self.device).eval()
         checkpoint = torch.load(self.checkpoint_dir / config.checkpoints.generator,
                                 map_location='cpu', weights_only=True)
         self.model.load_state_dict(checkpoint['model'], strict=True)
@@ -71,7 +73,7 @@ class Generator:
                 self.checkpoint_dir / path, map_location='cpu', weights_only=True)
             for key in reference.split('.') if reference else []:
                 value = value[key]
-            return value.cuda().double()
+            return value.to(self.device).double()
 
         settings = config.generation
         self.allowance = tensor(settings.frequency_allowance) if settings.get('frequency_allowance') else None
@@ -110,7 +112,7 @@ class Generator:
         self.generate_tokens = CUDAGraphRunner(self._generate) if options.cuda_graphs else self._generate
 
     def autocast(self):
-        return torch.autocast('cuda', dtype=torch.bfloat16, enabled=self.options.precision == 'bf16')
+        return torch.autocast(self.device.type, dtype=torch.bfloat16, enabled=self.options.precision == 'bf16')
 
     @torch.inference_mode()
     def _generate(self, prefix, initial_codes=None):
