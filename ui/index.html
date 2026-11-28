@@ -126,6 +126,12 @@
   button.pill:hover { border-color: var(--accent); color: var(--accent); }
   .pill.lock { background: var(--ink); color: var(--card); border-color: var(--ink); }
   .ticks button.locked { box-shadow: inset 0 -4px 0 var(--ink); }
+  textarea {
+    width: 100%; font: 14px/1.45 Georgia, "Times New Roman", serif; padding: 8px 10px; resize: vertical;
+    border-radius: 8px; border: 1px solid var(--line); background: var(--card); color: inherit;
+  }
+  .ghost.wide { width: 100%; margin-top: 6px; padding: 8px; font-size: 13.5px; }
+  .ghost:disabled { opacity: .6; cursor: progress; }
   select {
     width: 100%; font: inherit; padding: 8px 10px; border-radius: 8px;
     border: 1px solid var(--line); background: var(--card); color: inherit;
@@ -179,6 +185,12 @@
         <input type="number" id="root" placeholder="from seed" min="0" step="1">
         <button class="ghost" id="rootDice" title="Random root code">🎲</button>
       </div>
+    </div>
+    <div class="field" id="ownField">
+      <label for="ownText">Write your own concept <output>Ctrl+Enter</output></label>
+      <textarea id="ownText" rows="3" placeholder="Once upon a time, there was a shy fox named Rosie who did not want to share her berries."></textarea>
+      <button class="ghost wide" id="encode">Encode & generate</button>
+      <div class="note" id="ownNote"></div>
     </div>
     <div class="field" id="conceptField" hidden>
       <label for="concept">Concept (semantic token) <output id="conceptOut"></output></label>
@@ -265,7 +277,11 @@ async function loadTasks() {
 function selectTask(id) {
   const changed = task !== id;
   task = id;
-  if (changed) { data = null; concept = null; atlas = null; updateKeep(); loadAtlas(id); }
+  if (changed) {
+    data = null; concept = null; atlas = null; custom = null;
+    $('ownField').hidden = id.startsWith('sudoku');
+    updateKeep(); loadAtlas(id);
+  }
   document.querySelectorAll('.task').forEach(b => b.classList.toggle('active', b.dataset.id === id));
 }
 
@@ -276,11 +292,9 @@ async function loadAtlas(id) {
   const body = await (await fetch('/api/concepts/' + id)).json();
   if (task !== id) return;
   atlas = body.concepts && body.concepts.length ? body : null;
-  $('conceptField').hidden = $('atlasPanel').hidden = !atlas;
+  $('atlasPanel').hidden = !atlas;
+  renderConceptOptions();
   if (!atlas) return;
-  const select = $('concept');
-  select.innerHTML = '<option value="">— none —</option>' + atlas.concepts.map((c, i) =>
-    `<option value="${i}">${escapeHtml(c.name)}</option>`).join('');
   const rc = atlas.root_code;
   $('atlasStats').innerHTML =
     `<span class="pill">${atlas.stories} stories</span><span class="pill">${atlas.concepts.length} concepts</span>`;
@@ -301,24 +315,76 @@ async function loadAtlas(id) {
     b.innerHTML = `<b>${escapeHtml(c.name)}</b><div class="bar"><i style="width:${Math.min(100, pct * 4)}%"></i></div>` +
       `<span>${pct}% of stories · keep ${c.keep} · ${Math.round(c.consistency * 100)}% consistent</span>`;
     b.onclick = () => { setConcept(i); generate(); };
+    b.dataset.i = String(i);
     grid.appendChild(b);
   });
 }
 
-function setConcept(i) {
-  concept = i === '' || i === null ? null : atlas.concepts[+i];
-  $('concept').value = concept ? String(atlas.concepts.indexOf(concept)) : '';
+// value: '' (none), 'custom' (your written text), or an atlas index.
+function setConcept(value) {
+  value = value === null || value === undefined ? '' : String(value);
+  concept = value === '' ? null : value === 'custom' ? custom : atlas && atlas.concepts[+value];
+  concept = concept || null;
+  $('concept').value = concept ? value : '';
   if (concept) $('keep').value = concept.keep;
-  document.querySelectorAll('.concept').forEach(b =>
-    b.classList.toggle('active', concept && +b.dataset.i === atlas.concepts.indexOf(concept)));
-  $('conceptOut').textContent = concept ? concept.keywords.join(', ') : '';
-  $('conceptNote').textContent = concept
-    ? `Consistency by levels kept: ` + Object.entries(concept.consistency_by_keep)
-        .map(([k, v]) => `${k} → ${Math.round(v * 100)}%`).join(' · ')
-    : 'Pick a named concept to use its codes as the starting values.';
+  document.querySelectorAll('.concept').forEach(b => b.classList.toggle('active', b.dataset.i === value));
+  if (concept && concept.custom) {
+    $('conceptOut').textContent = 'your text';
+    $('conceptNote').textContent = 'Encoded from your text. Keep 2 ≈ the theme, 3–4 ≈ characters and objects, ' +
+      '6+ ≈ your own story, continued.';
+  } else if (concept) {
+    $('conceptOut').textContent = concept.keywords.join(', ');
+    $('conceptNote').textContent = `Consistency by levels kept: ` + Object.entries(concept.consistency_by_keep)
+      .map(([k, v]) => `${k} → ${Math.round(v * 100)}%`).join(' · ');
+  } else {
+    $('conceptOut').textContent = '';
+    $('conceptNote').textContent = 'Pick a named concept, or write your own, to use its codes as the starting values.';
+  }
   updateKeep();
 }
 $('concept').onchange = e => setConcept(e.target.value);
+
+function renderConceptOptions() {
+  const options = ['<option value="">— none —</option>'];
+  if (custom) options.push(`<option value="custom">✎ ${escapeHtml(custom.name)}</option>`);
+  if (atlas) atlas.concepts.forEach((c, i) => options.push(`<option value="${i}">${escapeHtml(c.name)}</option>`));
+  $('concept').innerHTML = options.join('');
+  $('conceptField').hidden = !custom && !atlas;
+}
+
+// ---- Write your own concept: encode text into codes (authored VT) ----
+let custom = null;
+async function encodeText() {
+  const text = $('ownText').value.trim();
+  if (!text || !task) return;
+  const button = $('encode');
+  button.disabled = true;
+  button.innerHTML = '<span class="spin"></span>Encoding…';
+  try {
+    const res = await fetch('/api/encode', {
+      method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({task, text}),
+    });
+    const body = await res.json();
+    if (!res.ok) throw new Error(body.error || res.statusText);
+    const words = text.replace(/^once upon a time,?\s*(there (was|were|lived)\s*)?/i, '')
+      .split(/\s+/).slice(0, 5).join(' ');
+    custom = {custom: true, name: `“${words}…”`, codes: body.codes, keep: custom ? +$('keep').value || 3 : 3, keywords: []};
+    renderConceptOptions();
+    setConcept('custom');
+    $('ownNote').textContent = body.truncated ? 'Only the first part fit; the model reads up to 128 tokens.' : '';
+    await generate();
+  } catch (err) {
+    $('ownNote').textContent = err.message;
+  } finally {
+    button.disabled = false;
+    button.textContent = 'Encode & generate';
+  }
+}
+$('encode').onclick = encodeText;
+$('ownText').addEventListener('keydown', e => {
+  e.stopPropagation();  // Enter in the text box should not trigger Generate
+  if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) encodeText();
+});
 
 // Codes the "keep" slider draws from: the chosen concept, else the current result.
 function sourceCodes() {
@@ -332,7 +398,8 @@ function updateKeep() {
   const codes = sourceCodes();
   $('keepLabel').textContent = concept ? 'Keep levels from concept' : 'Keep levels from current result';
   keep.disabled = !codes;
-  if (codes) keep.max = concept ? codes.length : codes.length - 1;
+  // Atlas concepts store only their coarse levels; full code sets must leave one level to generate.
+  if (codes) keep.max = concept && !concept.custom ? codes.length : codes.length - 1;
   if (+keep.value > +keep.max) keep.value = keep.max;
   const n = codes ? +keep.value : 0;
   if (!n) {

@@ -85,6 +85,39 @@ class Models:
         self.runtimes = {}
         self.lock = threading.Lock()
 
+    def encode(self, task, text):
+        """Turn written text into the model's codes, one list per level.
+
+        This lets a person author the values (VT) directly instead of only
+        picking from discovered concepts.
+        """
+        if task.startswith('sudoku'):
+            raise ValueError('Writing your own concept works for text models only')
+        text = text.strip()
+        if not text:
+            raise ValueError('Write a sentence or two first')
+        path = CONFIG_DIR / f'{task}.yaml'
+        if not path.is_file():
+            raise ValueError(f'Unknown task: {task}')
+        args = base_options()
+        config, model_config = load_generation_config(path, args)
+        with self.lock:
+            if task not in self.runtimes:
+                self.runtimes[task] = Generator(model_config, config.checkpoint_dir, args, trajectory=True)
+            runtime = self.runtimes[task]
+            tokenizer = runtime.tokenizer
+            pre = tokenizer.pre_tokenizer
+            length = int(tokenizer.vqvae.context_length)
+            ids = pre.encode(text)
+            truncated = len(ids) + 1 > length
+            ids = (ids + [pre.eos_token_id] + [pre.pad_token_id] * length)[:length]
+            with torch.inference_mode():
+                flat = tokenizer.vqvae.encode(torch.tensor([ids], device=runtime.device))[0].tolist()
+            levels = [int(n) for n in tokenizer.vqvae.vq.levels]
+        bounds = [sum(levels[:k]) for k in range(len(levels) + 1)]
+        return dict(codes=[flat[bounds[k]:bounds[k + 1]] for k in range(len(levels))],
+                    level_sizes=levels, truncated=truncated)
+
     def generate(self, task, seed, temperature, samples, root=None, locked=None):
         """Generate samples.
 
@@ -199,12 +232,16 @@ class Handler(BaseHTTPRequestHandler):
             self._send(404, dict(error='Not found'))
 
     def do_POST(self):
-        if self.path != '/api/generate':
+        if self.path not in ('/api/generate', '/api/encode'):
             self._send(404, dict(error='Not found'))
             return
         try:
             length = int(self.headers.get('Content-Length', 0))
             request = json.loads(self.rfile.read(length) or b'{}')
+            if self.path == '/api/encode':
+                text = str(request.get('text', ''))[:4000]
+                self._send(200, MODELS.encode(str(request.get('task', 'tinystories')), text))
+                return
             seed = int(request.get('seed', 7))
             samples = int(request.get('samples', 1))
             temperature = request.get('temperature')
