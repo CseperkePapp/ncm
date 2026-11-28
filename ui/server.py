@@ -29,7 +29,7 @@ from utils.sample_generation import generate_samples, load_generation_config, lo
 
 CONFIG_DIR = ROOT / 'configs' / 'generation'
 PAGE = Path(__file__).with_name('index.html')
-CONCEPT_DIR = Path(__file__).with_name('concepts')  # written by experiments/concept_atlas.py
+CONCEPT_DIR = Path(__file__).with_name('concepts')  # written by tools/concept_atlas.py
 
 TASK_INFO = {
     'tinystories': ('TinyStories', 'Short children\'s stories, written from nothing.'),
