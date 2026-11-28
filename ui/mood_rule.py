@@ -99,7 +99,14 @@ def learn_offsets(runtime, n_pairs=48):
     return positional, global_offset
 
 
-def apply_mood(runtime, codes, strength, offset):
-    """Shift the given levels' latent by ``strength × offset`` and re-quantise those levels."""
-    z = codes_to_z(runtime, codes) + strength * offset
-    return z_to_codes(runtime, z)[:len(codes)]
+def apply_mood(runtime, codes, strength, offset, *, keep=None, text=None):
+    """Shift the fullest available latent by ``strength × offset``, then keep ``keep`` levels.
+
+    The base is the text's own latent when ``text`` is given, otherwise one rebuilt
+    from *all* of ``codes``. An earlier version rebuilt it from the kept levels only;
+    that latent is small, so the same offset was far too strong and often erased the
+    story (found by the Relationship Instrument's Phase 1 measurement).
+    """
+    keep = len(codes) if keep is None else keep
+    base = text_to_z(runtime, text) if text else codes_to_z(runtime, codes)
+    return z_to_codes(runtime, base + strength * offset)[:keep]

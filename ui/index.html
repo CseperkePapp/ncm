@@ -375,7 +375,7 @@ async function encodeText() {
     if (!res.ok) throw new Error(body.error || res.statusText);
     const words = text.replace(/^once upon a time,?\s*(there (was|were|lived)\s*)?/i, '')
       .split(/\s+/).slice(0, 5).join(' ');
-    custom = {custom: true, name: `“${words}…”`, codes: body.codes, keep: custom ? +$('keep').value || 3 : 3, keywords: []};
+    custom = {custom: true, name: `“${words}…”`, codes: body.codes, text, keep: custom ? +$('keep').value || 3 : 3, keywords: []};
     renderConceptOptions();
     setConcept('custom');
     $('ownNote').textContent = body.truncated ? 'Only the first part fit; the model reads up to 128 tokens.' : '';
@@ -397,6 +397,11 @@ $('ownText').addEventListener('keydown', e => {
 function sourceCodes() {
   if (concept) return concept.codes;
   return data && data.results[sample] && data.results[sample].codes;
+}
+// The source's own text, when there is one: rules act on its full latent.
+function sourceText() {
+  if (!concept) return null;
+  return concept.custom ? concept.text : concept.example;
 }
 
 // Levels to keep (VT values carried into the next run).
@@ -432,7 +437,7 @@ function updateMood() {
   $('moodNote').textContent = $('mood').disabled
     ? 'A learned sad − happy offset applied to the kept values. Needs kept levels: a concept, your text, or levels kept from a result.'
     : Math.abs(v) > 4
-      ? 'Strong: often erases what the story is about. ±2–4 usually changes the mood but keeps the subject.'
+      ? 'Strong: may start to erase what the story is about. About ±4 usually changes the mood and keeps the subject.'
       : 'A learned sad − happy offset, applied to the kept values before generating.';
 }
 $('mood').oninput = updateMood;
@@ -464,7 +469,8 @@ async function generate() {
     const res = await fetch('/api/generate', {
       method: 'POST', headers: {'Content-Type': 'application/json'},
       body: JSON.stringify({task, seed: +$('seed').value || 0, temperature: tempValue(),
-                            samples: +$('samples').value, root, locked, mood: moodValue()}),
+                            samples: +$('samples').value, root, locked, mood: moodValue(),
+                            source_codes: keep ? sourceCodes() : null, source_text: keep ? sourceText() : null}),
     });
     const body = await res.json();
     if (!res.ok) throw new Error(body.error || res.statusText);

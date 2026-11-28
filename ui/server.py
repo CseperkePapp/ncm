@@ -127,7 +127,8 @@ class Models:
             self.offsets[task] = mood_rule.learn_offsets(runtime)[0]  # per-position rule
         return self.offsets[task]
 
-    def generate(self, task, seed, temperature, samples, root=None, locked=None, mood=0.0):
+    def generate(self, task, seed, temperature, samples, root=None, locked=None, mood=0.0,
+                 source_codes=None, source_text=None):
         """Generate samples.
 
         In DTS terms: ``root`` and ``locked`` are the values (VT), the trained
@@ -172,7 +173,10 @@ class Models:
             applied_mood = 0.0
             if mood and forced and not task.startswith('sudoku'):
                 import mood_rule
-                forced = mood_rule.apply_mood(runtime, forced, mood, self.mood_offset(task, runtime))
+                # Apply to the fullest source available (its text, or all its levels), then keep.
+                full = source_codes if source_codes and len(source_codes) >= len(forced) else forced
+                forced = mood_rule.apply_mood(runtime, full, mood, self.mood_offset(task, runtime),
+                                              keep=len(forced), text=source_text)
                 applied_mood = mood
             captured = {}
 
@@ -274,9 +278,14 @@ class Handler(BaseHTTPRequestHandler):
             mood = float(request.get('mood') or 0)
             if not -10 <= mood <= 10:
                 raise ValueError('mood must be between -10 and 10')
+            source_codes = request.get('source_codes') or None
+            if source_codes is not None and not (isinstance(source_codes, list) and all(isinstance(l, list) for l in source_codes)):
+                raise ValueError('source_codes must be a list of code lists')
+            source_codes = [[int(c) for c in level] for level in source_codes] if source_codes else None
+            source_text = str(request.get('source_text') or '')[:4000] or None
             self._send(200, MODELS.generate(str(request.get('task', 'tinystories')),
                                             seed, temperature, samples, root=root, locked=locked,
-                                            mood=mood))
+                                            mood=mood, source_codes=source_codes, source_text=source_text))
         except (ValueError, KeyError, json.JSONDecodeError) as error:
             self._send(400, dict(error=str(error)))
         except Exception as error:  # surface model errors in the page
