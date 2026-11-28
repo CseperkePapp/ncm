@@ -110,6 +110,22 @@
     padding: 4px 12px; font: inherit; font-size: 13px; cursor: pointer; color: inherit;
   }
   .tabs button.active { background: var(--ink); color: var(--card); border-color: var(--ink); }
+  aside h2 + .tasks, aside h2 + .field { margin-top: 0; }
+  aside h2:not(:first-child) { margin-top: 26px; }
+  .note { font-size: 12px; color: var(--muted); margin-top: 4px; }
+  input[type=range]:disabled { opacity: .4; }
+  .outhead { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
+  .outhead h2 { margin: 0; }
+  .chips { display: flex; gap: 6px; flex-wrap: wrap; margin-left: auto; }
+  .pill {
+    font: 12px/1 Consolas, "Cascadia Mono", monospace; padding: 5px 9px; border-radius: 99px;
+    border: 1px solid var(--line); background: var(--paper); color: var(--muted);
+  }
+  .pill b { color: var(--ink); font-weight: 600; }
+  button.pill { cursor: pointer; }
+  button.pill:hover { border-color: var(--accent); color: var(--accent); }
+  .pill.lock { background: var(--ink); color: var(--card); border-color: var(--ink); }
+  .ticks button.locked { box-shadow: inset 0 -4px 0 var(--ink); }
   .error { color: #a3261b; background: #fbe9e6; border-radius: 8px; padding: 10px 12px; font-size: 13.5px; }
   .spin { display: inline-block; width: 14px; height: 14px; border: 2px solid currentColor;
           border-right-color: transparent; border-radius: 50%; animation: s .8s linear infinite;
@@ -126,20 +142,33 @@
 
 <main>
   <aside>
-    <h2>Model</h2>
+    <h2>DT · relationships</h2>
     <div class="tasks" id="tasks"><div class="empty">Loading…</div></div>
+    <div class="field">
+      <label for="temp">Creativity (temperature) <output id="tempOut">default</output></label>
+      <input type="range" id="temp" min="0" max="150" value="100">
+      <div class="note">0 = fully deterministic: the values alone decide the result.</div>
+    </div>
 
-    <h2>Settings</h2>
+    <h2>VT · values</h2>
     <div class="field">
       <label for="seed">Seed <output>same seed → same result</output></label>
       <div class="row">
         <input type="number" id="seed" value="7" min="0" step="1">
-        <button class="ghost" id="dice" title="Random seed">🎲</button>
+        <button class="ghost" id="dice" title="Random seed and generate">🎲</button>
       </div>
     </div>
     <div class="field">
-      <label for="temp">Creativity (temperature) <output id="tempOut">default</output></label>
-      <input type="range" id="temp" min="0" max="150" value="100">
+      <label for="root">Root concept code <output id="rootRange">level 1 · blank = from seed</output></label>
+      <div class="row">
+        <input type="number" id="root" placeholder="from seed" min="0" step="1">
+        <button class="ghost" id="rootDice" title="Random root code">🎲</button>
+      </div>
+    </div>
+    <div class="field">
+      <label for="keep">Keep levels from current result <output id="keepOut">off</output></label>
+      <input type="range" id="keep" min="0" max="11" value="0" disabled>
+      <div class="note" id="keepNote">Generate once, then keep its coarse levels and re-roll only the finer ones.</div>
     </div>
     <div class="field">
       <label for="samples">How many <output id="samplesOut">1</output></label>
@@ -157,7 +186,10 @@
 
     <div class="panel">
       <div class="tabs" id="sampleTabs" hidden></div>
-      <h2 id="outLabel">Generated</h2>
+      <div class="outhead">
+        <h2 id="outLabel">Generated</h2>
+        <div class="chips" id="chips"></div>
+      </div>
       <div class="story" id="story"><span class="empty">Pick a model and press Generate.</span></div>
       <div class="scrub" id="scrub" hidden>
         <button class="ghost" id="play" title="Replay coarse → fine">▶</button>
@@ -202,9 +234,31 @@ async function loadTasks() {
 }
 
 function selectTask(id) {
+  if (task !== id) { data = null; updateKeep(); }
   task = id;
   document.querySelectorAll('.task').forEach(b => b.classList.toggle('active', b.dataset.id === id));
 }
+
+// Levels to keep from the current result (VT values carried into the next run).
+function updateKeep() {
+  const keep = $('keep');
+  const codes = data && data.results[sample] && data.results[sample].codes;
+  keep.disabled = !codes;
+  if (codes) keep.max = codes.length - 1;
+  if (+keep.value > +keep.max) keep.value = keep.max;
+  const n = codes ? +keep.value : 0;
+  if (!n) {
+    $('keepOut').textContent = 'off';
+  } else {
+    const count = codes.slice(0, n).reduce((s, c) => s + c.length, 0);
+    $('keepOut').textContent = n === 1 ? `level 1 · ${count} code` : `levels 1–${n} · ${count} codes`;
+  }
+  $('root').disabled = n > 0;
+  $('rootDice').disabled = n > 0;
+  $('rootRange').textContent = n > 0 ? 'taken from kept level 1' : 'level 1 · blank = from seed';
+}
+$('keep').oninput = updateKeep;
+$('rootDice').onclick = () => { $('root').value = Math.floor(Math.random() * 4096); };
 
 function tempValue() {
   const v = +$('temp').value;
@@ -224,10 +278,14 @@ async function generate() {
   go.disabled = true;
   go.innerHTML = '<span class="spin"></span>Thinking…';
   $('meta').textContent = '';
+  const keep = $('keep').disabled ? 0 : +$('keep').value;
+  const locked = keep ? data.results[sample].codes.slice(0, keep) : null;
+  const root = !keep && $('root').value !== '' ? +$('root').value : null;
   try {
     const res = await fetch('/api/generate', {
       method: 'POST', headers: {'Content-Type': 'application/json'},
-      body: JSON.stringify({task, seed: +$('seed').value || 0, temperature: tempValue(), samples: +$('samples').value}),
+      body: JSON.stringify({task, seed: +$('seed').value || 0, temperature: tempValue(),
+                            samples: +$('samples').value, root, locked}),
     });
     const body = await res.json();
     if (!res.ok) throw new Error(body.error || res.statusText);
@@ -235,6 +293,7 @@ async function generate() {
     sample = 0;
     renderTabs();
     showSample(true);
+    updateKeep();
     const load = body.load_seconds ? ` · model loaded in ${body.load_seconds}s` : '';
     $('meta').textContent = `Seed ${body.seed} · temperature ${body.temperature} · ${body.generate_seconds}s on ${body.device.toUpperCase()}${load}`;
   } catch (err) {
@@ -255,7 +314,7 @@ function renderTabs() {
     const b = document.createElement('button');
     b.textContent = `Sample ${i + 1}`;
     b.className = i === sample ? 'active' : '';
-    b.onclick = () => { sample = i; renderTabs(); showSample(true); };
+    b.onclick = () => { sample = i; renderTabs(); showSample(true); updateKeep(); };
     tabs.appendChild(b);
   });
 }
@@ -272,11 +331,31 @@ function showSample(animate) {
   $('ref').className = 'small' + (board ? ' board' : '');
   $('outLabel').textContent = board ? 'Solution' : 'Generated';
 
+  // Chips: the root value, the output hash, and which levels were kept.
+  const chips = $('chips');
+  chips.innerHTML = '';
+  if (data.locked_levels) {
+    const n = data.locked_levels;
+    chips.insertAdjacentHTML('beforeend',
+      `<span class="pill lock" title="These levels were given, not generated">🔒 ${n === 1 ? 'level 1' : 'levels 1–' + n}</span>`);
+  }
+  if (r.root !== null && r.root !== undefined) {
+    const b = document.createElement('button');
+    b.className = 'pill';
+    b.title = 'Use this root code for the next run';
+    b.innerHTML = `root <b>#${r.root}</b>`;
+    b.onclick = () => { $('keep').value = 0; updateKeep(); $('root').value = r.root; };
+    chips.appendChild(b);
+  }
+  chips.insertAdjacentHTML('beforeend',
+    `<span class="pill" title="Hash of the generated tokens: same values + same relationships → same hash">hash <b>${r.hash}</b></span>`);
+
   const ticks = $('ticks');
   ticks.innerHTML = '';
   r.levels.forEach((_, i) => {
     const b = document.createElement('button');
-    b.title = `Level ${i + 1}`;
+    b.title = `Level ${i + 1}` + (i < data.locked_levels ? ' (kept)' : '');
+    if (i < data.locked_levels) b.classList.add('locked');
     b.onclick = () => { stop(); setLevel(i); };
     ticks.appendChild(b);
   });

@@ -8,6 +8,7 @@ memory, so only the first request for each task pays the loading cost.
 """
 
 import argparse
+import hashlib
 import json
 import sys
 import threading
@@ -83,7 +84,17 @@ class Models:
         self.runtimes = {}
         self.lock = threading.Lock()
 
-    def generate(self, task, seed, temperature, samples):
+    def generate(self, task, seed, temperature, samples, root=None, locked=None):
+        """Generate samples.
+
+        In DTS terms: ``root`` and ``locked`` are the values (VT), the trained
+        model and sampling settings are the relationships (DT), and the decoded
+        text is the computed output (EffectiveConfig).
+
+        root: one level-1 code for every sample (ignored when ``locked`` is given).
+        locked: codes for levels 1..N, copied from an earlier result; only the
+        levels after N are generated.
+        """
         path = CONFIG_DIR / f'{task}.yaml'
         if not path.is_file():
             raise ValueError(f'Unknown task: {task}')
@@ -99,15 +110,49 @@ class Models:
             default_temperature = float(model_config.generation.get('temperature', 1.0))
             runtime.sampling['temperature'] = default_temperature if temperature is None else temperature
             load_seconds = time.perf_counter() - started
+
+            levels = [int(n) for n in runtime.tokenizer.vqvae.vq.levels]
+            vocab = [int(e.num_embeddings) for e in runtime.tokenizer.vqvae.vq.embeddings]
+            forced = []
+            if locked:
+                if len(locked) >= len(levels):
+                    raise ValueError(f'Can lock at most {len(levels) - 1} of {len(levels)} levels')
+                for k, codes in enumerate(locked):
+                    if len(codes) != levels[k] or not all(0 <= int(c) < vocab[k] for c in codes):
+                        raise ValueError(f'Locked level {k + 1} must have {levels[k]} codes in 0–{vocab[k] - 1}')
+                    forced.append([int(c) for c in codes])
+            elif root is not None:
+                if levels[0] != 1 or not 0 <= root < vocab[0]:
+                    raise ValueError(f'Root code must be in 0–{vocab[0] - 1}')
+                forced.append([root])
+            captured = {}
+
+            @torch.inference_mode()
+            def generate_tokens(prefix, initial=None):
+                size = prefix.shape[0]
+                tensors = [torch.tensor([codes] * size, dtype=torch.long, device=runtime.device)
+                           for codes in forced]
+                with runtime.autocast():
+                    codes, latent = runtime.model.generate(
+                        initial, prefix, forced_levels=tensors, **runtime.sampling)
+                    tokens = runtime.pick_tokens(runtime.decoder(latent[:, -1]))
+                captured.setdefault('codes', []).extend(codes.tolist())
+                return tokens, latent
+
+            runtime.generate_tokens = generate_tokens
             started = time.perf_counter()
             records = list(generate_samples(runtime, config, inputs))
             generate_seconds = time.perf_counter() - started
         sudoku = task.startswith('sudoku')
+        bounds = [sum(levels[:k]) for k in range(len(levels) + 1)]
         results = []
-        for record in records:
+        for record, flat in zip(records, captured.get('codes', [])):
             def show(text, ids):
                 return sudoku_board(ids) if sudoku else text
-            item = dict(output=show(record['output'], record['raw_ids']), levels=[])
+            codes = [flat[bounds[k]:bounds[k + 1]] for k in range(len(levels))]
+            digest = hashlib.sha256(json.dumps(record['raw_ids']).encode()).hexdigest()[:12]
+            item = dict(output=show(record['output'], record['raw_ids']), levels=[],
+                        codes=codes, hash=digest, root=codes[0][0] if levels[0] == 1 else None)
             if 'prompt' in record:
                 item['prompt'] = show(record['prompt'], record['prompt_ids'])
             if 'reference' in record:
@@ -118,6 +163,7 @@ class Models:
             results.append(item)
         return dict(task=task, seed=seed, temperature=runtime.sampling['temperature'],
                     sudoku=sudoku, results=results, device=str(runtime.device),
+                    locked_levels=len(forced), level_sizes=levels,
                     load_seconds=round(load_seconds, 2) if not loaded else 0,
                     generate_seconds=round(generate_seconds, 2))
 
@@ -159,8 +205,13 @@ class Handler(BaseHTTPRequestHandler):
                 raise ValueError('seed must be 0–2147483647 and samples 1–8')
             if temperature is not None and not 0 <= temperature <= 3:
                 raise ValueError('temperature must be between 0 and 3')
+            root = request.get('root')
+            root = None if root in (None, '') else int(root)
+            locked = request.get('locked') or None
+            if locked is not None and not (isinstance(locked, list) and all(isinstance(l, list) for l in locked)):
+                raise ValueError('locked must be a list of code lists')
             self._send(200, MODELS.generate(str(request.get('task', 'tinystories')),
-                                            seed, temperature, samples))
+                                            seed, temperature, samples, root=root, locked=locked))
         except (ValueError, KeyError, json.JSONDecodeError) as error:
             self._send(400, dict(error=str(error)))
         except Exception as error:  # surface model errors in the page

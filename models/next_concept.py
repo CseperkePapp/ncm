@@ -559,9 +559,16 @@ class NextConceptTransformer(Transformer):
     def generate(self, idx, prefix_tokens, temperature=1.0, top_k=50, top_p=0.9,
                  use_kv_cache=True, cfg_scale=0.0, cfg_null_eos=50256,
                  soft_decisions=False, soft_temperature=1.0, return_latent=False,
-                 return_trajectory=False):
+                 return_trajectory=False, forced_levels=None):
         """Generate with request-local prefix caching; soft decisions require return_latent=True.
-        Returned latents are [B, L, D], or [B, K, L, D] with return_trajectory=True."""
+        Returned latents are [B, L, D], or [B, K, L, D] with return_trajectory=True.
+
+        forced_levels: optional list of [B, levels[k]] code tensors for levels 0..N-1.
+        Those levels are used as given instead of sampled; later levels are generated
+        on top of them. Level 0 replaces ``idx`` when provided."""
+        forced_levels = list(forced_levels or [])
+        if forced_levels:
+            idx = forced_levels[0]
         if soft_decisions and not return_latent:
             raise ValueError("soft_decisions requires return_latent=True; decode the returned latent")
         if return_trajectory and not return_latent:
@@ -759,6 +766,11 @@ class NextConceptTransformer(Transformer):
                 idx_next = self._sample_level(logits, temperature, top_k, top_p)
             if soft_decisions:
                 soft_embedding = self._soft_code_embedding(logits, level_idx + 1, soft_temperature)
+            if level_idx + 1 < len(forced_levels):
+                idx_next = forced_levels[level_idx + 1]
+                if self._cfg is not None:
+                    idx_next = torch.cat([idx_next, idx_next], dim=0)
+                soft_embedding = None
 
             generated_idx.append(idx_next)
             level_acum += self.levels[level_idx+1]
