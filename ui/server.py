@@ -118,7 +118,16 @@ class Models:
         return dict(codes=[flat[bounds[k]:bounds[k + 1]] for k in range(len(levels))],
                     level_sizes=levels, truncated=truncated)
 
-    def generate(self, task, seed, temperature, samples, root=None, locked=None):
+    def mood_offset(self, task, runtime):
+        """The learned happy-to-sad offset for a task (learned once, a few seconds)."""
+        if not hasattr(self, 'offsets'):
+            self.offsets = {}
+        if task not in self.offsets:
+            import mood_rule
+            self.offsets[task] = mood_rule.learn_offsets(runtime)[0]  # per-position rule
+        return self.offsets[task]
+
+    def generate(self, task, seed, temperature, samples, root=None, locked=None, mood=0.0):
         """Generate samples.
 
         In DTS terms: ``root`` and ``locked`` are the values (VT), the trained
@@ -159,6 +168,12 @@ class Models:
                 if levels[0] != 1 or not 0 <= root < vocab[0]:
                     raise ValueError(f'Root code must be in 0–{vocab[0] - 1}')
                 forced.append([root])
+            # Learned derivation rule: shift the kept values toward sad (+) or happy (−).
+            applied_mood = 0.0
+            if mood and forced and not task.startswith('sudoku'):
+                import mood_rule
+                forced = mood_rule.apply_mood(runtime, forced, mood, self.mood_offset(task, runtime))
+                applied_mood = mood
             captured = {}
 
             @torch.inference_mode()
@@ -197,7 +212,7 @@ class Models:
             results.append(item)
         return dict(task=task, seed=seed, temperature=runtime.sampling['temperature'],
                     sudoku=sudoku, results=results, device=str(runtime.device),
-                    locked_levels=len(forced), level_sizes=levels,
+                    locked_levels=len(forced), level_sizes=levels, mood=applied_mood,
                     load_seconds=round(load_seconds, 2) if not loaded else 0,
                     generate_seconds=round(generate_seconds, 2))
 
@@ -216,6 +231,7 @@ class Handler(BaseHTTPRequestHandler):
         self.wfile.write(data)
 
     def do_GET(self):
+        self.path = self.path.split('?', 1)[0]  # ignore query strings such as cache-busters
         if self.path in ('/', '/index.html'):
             self._send(200, PAGE.read_bytes(), 'text/html; charset=utf-8')
         elif self.path.startswith('/api/concepts/'):
@@ -255,8 +271,12 @@ class Handler(BaseHTTPRequestHandler):
             locked = request.get('locked') or None
             if locked is not None and not (isinstance(locked, list) and all(isinstance(l, list) for l in locked)):
                 raise ValueError('locked must be a list of code lists')
+            mood = float(request.get('mood') or 0)
+            if not -10 <= mood <= 10:
+                raise ValueError('mood must be between -10 and 10')
             self._send(200, MODELS.generate(str(request.get('task', 'tinystories')),
-                                            seed, temperature, samples, root=root, locked=locked))
+                                            seed, temperature, samples, root=root, locked=locked,
+                                            mood=mood))
         except (ValueError, KeyError, json.JSONDecodeError) as error:
             self._send(400, dict(error=str(error)))
         except Exception as error:  # surface model errors in the page

@@ -126,6 +126,7 @@
   button.pill:hover { border-color: var(--accent); color: var(--accent); }
   .pill.lock { background: var(--ink); color: var(--card); border-color: var(--ink); }
   .ticks button.locked { box-shadow: inset 0 -4px 0 var(--ink); }
+  .scale { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); margin-top: -2px; }
   textarea {
     width: 100%; font: 14px/1.45 Georgia, "Times New Roman", serif; padding: 8px 10px; resize: vertical;
     border-radius: 8px; border: 1px solid var(--line); background: var(--card); color: inherit;
@@ -169,6 +170,12 @@
       <label for="temp">Creativity (temperature) <output id="tempOut">default</output></label>
       <input type="range" id="temp" min="0" max="150" value="100">
       <div class="note">0 = fully deterministic: the values alone decide the result.</div>
+    </div>
+    <div class="field">
+      <label for="mood">Mood rule (learned) <output id="moodOut">off</output></label>
+      <input type="range" id="mood" min="-6" max="6" step="0.5" value="0" disabled>
+      <div class="scale"><span>happier</span><span>sadder</span></div>
+      <div class="note" id="moodNote">A learned sad − happy offset applied to the kept values. Needs kept levels: a concept, your text, or levels kept from a result.</div>
     </div>
 
     <h2>VT · values</h2>
@@ -408,11 +415,27 @@ function updateKeep() {
     const count = codes.slice(0, n).reduce((s, c) => s + c.length, 0);
     $('keepOut').textContent = n === 1 ? `level 1 · ${count} code` : `levels 1–${n} · ${count} codes`;
   }
+  $('mood').disabled = n === 0;
+  updateMood();
   $('root').disabled = n > 0;
   $('rootDice').disabled = n > 0;
   $('rootRange').textContent = n > 0 ? 'taken from kept level 1' : 'level 1 · blank = from seed';
 }
 $('keep').oninput = updateKeep;
+
+// Learned derivation rule strength: negative = happier, positive = sadder.
+function moodValue() { return $('mood').disabled ? 0 : +$('mood').value; }
+function updateMood() {
+  const v = +$('mood').value;
+  const out = $('mood').disabled ? 'needs kept levels' : v === 0 ? 'off' : `${v > 0 ? 'sadder' : 'happier'} ×${Math.abs(v)}`;
+  $('moodOut').textContent = out;
+  $('moodNote').textContent = $('mood').disabled
+    ? 'A learned sad − happy offset applied to the kept values. Needs kept levels: a concept, your text, or levels kept from a result.'
+    : Math.abs(v) > 4
+      ? 'Strong: often erases what the story is about. ±2–4 usually changes the mood but keeps the subject.'
+      : 'A learned sad − happy offset, applied to the kept values before generating.';
+}
+$('mood').oninput = updateMood;
 $('rootDice').onclick = () => { $('root').value = Math.floor(Math.random() * 4096); };
 
 function tempValue() {
@@ -441,7 +464,7 @@ async function generate() {
     const res = await fetch('/api/generate', {
       method: 'POST', headers: {'Content-Type': 'application/json'},
       body: JSON.stringify({task, seed: +$('seed').value || 0, temperature: tempValue(),
-                            samples: +$('samples').value, root, locked}),
+                            samples: +$('samples').value, root, locked, mood: moodValue()}),
     });
     const body = await res.json();
     if (!res.ok) throw new Error(body.error || res.statusText);
@@ -494,6 +517,10 @@ function showSample(animate) {
   if (data.concept) {
     chips.insertAdjacentHTML('beforeend',
       `<span class="pill lock" title="Starting values taken from this named concept">◆ ${escapeHtml(data.concept.name)}</span>`);
+  }
+  if (data.mood) {
+    chips.insertAdjacentHTML('beforeend',
+      `<span class="pill lock" title="Learned mood rule applied to the kept values">${data.mood > 0 ? '☂ sadder' : '☀ happier'} ×${Math.abs(data.mood)}</span>`);
   }
   if (data.locked_levels) {
     const n = data.locked_levels;
